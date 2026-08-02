@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { useAuth } from './AuthContext';
+import { navigate } from '@/services/navigation';
 import {
   registerPushTokenWithBackend,
   setupNotificationListeners,
@@ -23,7 +24,6 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
-  const navigationRef = useRef<any>(null);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -35,10 +35,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     const cleanup = setupNotificationListeners(
       undefined,
       (response) => {
-        // Navigate to plant detail when notification is tapped
+        // Open the plant this reminder is about
         const plantId = response.notification.request.content.data?.plantId;
-        if (plantId && navigationRef.current) {
-          navigationRef.current.navigate('PlantDetail', { plantId });
+        if (plantId) {
+          navigate('PlantDetail', { plantId });
         }
       }
     );

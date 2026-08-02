@@ -58,11 +58,6 @@
           "color": "#4CAF50"
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "plant-doctor-2026"
-      }
-    }
+    ]
   }
 }

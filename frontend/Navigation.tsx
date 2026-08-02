@@ -19,6 +19,7 @@ import RemindersScreen from '@/screens/main/RemindersScreen';
 import ProfileScreen from '@/screens/main/ProfileScreen';
 
 import { TabBarIcon } from '@/components/TabBarIcon';
+import { navigationRef } from '@/services/navigation';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -91,7 +92,7 @@ export function Navigation() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <Stack.Navigator
         screenOptions={{
           headerStyle: {
