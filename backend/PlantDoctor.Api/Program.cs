@@ -12,6 +12,10 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// On hosting providers there is no appsettings.Development.json, so secrets
+// come from environment variables instead (e.g. ConnectionStrings__DefaultConnection).
+builder.Configuration.AddEnvironmentVariables();
+
 // Add services
 // PropertyNamingPolicy = null makes JSON output use PascalCase (Token, User, Id)
 // to match the frontend's expected format. Input stays case-insensitive.
