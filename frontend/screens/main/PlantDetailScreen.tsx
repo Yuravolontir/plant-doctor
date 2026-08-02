@@ -338,7 +338,7 @@ export default function PlantDetailScreen({ route, navigation }: any) {
       {/* Action Buttons */}
       <View style={styles.actionsRow}>
         <TouchableOpacity
-          style={[styles.actionButton, styles.deleteButton, { borderColor: colors.error }]}
+          style={[styles.actionButton, { borderColor: colors.error }]}
           onPress={handleDelete}
         >
           <Text style={[styles.actionButtonText, { color: colors.error }]}>

@@ -1,5 +1,4 @@
 import * as ImagePicker from 'expo-image-picker';
-import * as Camera from 'expo-camera';
 import { Platform } from 'react-native';
 
 export interface CapturedImage {
@@ -16,8 +15,8 @@ export interface CapturedImage {
 export async function requestCameraPermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
 
-  const { status } = await Camera.requestCameraPermissionsAsync();
-  return status === 'granted';
+  const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+  return granted;
 }
 
 /**

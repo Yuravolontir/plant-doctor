@@ -11,7 +11,6 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
-import { API_URL } from '@/constants/config';
 
 export default function LoginScreen({ navigation }: any) {
   const { colors } = useTheme();
@@ -27,26 +26,6 @@ export default function LoginScreen({ navigation }: any) {
 
   const validatePassword = (password: string) => {
     return password.length >= 8;
-  };
-
-  // Diagnostic: shows whether the device can reach the API at all,
-  // and exactly which address it is using.
-  const handleTestConnection = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${API_URL}/swagger/v1/swagger.json`);
-      Alert.alert(
-        res.ok ? 'Connected' : 'Server reachable, unexpected reply',
-        `Server: ${API_URL}\nStatus: ${res.status}`
-      );
-    } catch (e: any) {
-      Alert.alert(
-        'Cannot reach server',
-        `Server: ${API_URL}\n\n${e?.message ?? 'Unknown error'}`
-      );
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleLogin = async () => {
@@ -71,11 +50,7 @@ export default function LoginScreen({ navigation }: any) {
       await login(email, password);
       // Navigation will be handled by auth context
     } catch (error: any) {
-      // Show the server it tried to reach — makes a misconfigured build obvious
-      Alert.alert(
-        'Login Failed',
-        `${error.message || 'Invalid email or password'}\n\nServer: ${API_URL}`
-      );
+      Alert.alert('Login Failed', error.message || 'Invalid email or password');
     } finally {
       setLoading(false);
     }
@@ -86,9 +61,6 @@ export default function LoginScreen({ navigation }: any) {
       <View style={styles.content}>
         <Text style={[styles.title, { color: colors.text }]}>
           Welcome Back! 👋
-        </Text>
-        <Text style={[styles.serverNote, { color: colors.textSecondary }]}>
-          {API_URL}
         </Text>
 
         <View style={styles.form}>
@@ -137,9 +109,9 @@ export default function LoginScreen({ navigation }: any) {
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={handleTestConnection}>
-            <Text style={[styles.link, { color: colors.textSecondary }]}>
-              Test connection
+          <TouchableOpacity>
+            <Text style={[styles.link, { color: colors.primary }]}>
+              Forgot Password?
             </Text>
           </TouchableOpacity>
         </View>
@@ -171,13 +143,7 @@ const styles = StyleSheet.create({
   title: {
     ...Typography.headlineLarge,
     textAlign: 'center',
-    marginBottom: Spacing.sm,
-  },
-  serverNote: {
-    ...Typography.bodyMedium,
-    textAlign: 'center',
-    marginBottom: Spacing.xl,
-    fontSize: 11,
+    marginBottom: Spacing.xxl,
   },
   form: {
     marginBottom: Spacing.xxl,

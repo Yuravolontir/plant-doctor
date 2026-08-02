@@ -8,7 +8,9 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
-import { Calendar, DateData, MarkedDates } from 'react-native-calendars';
+import { Calendar, DateData } from 'react-native-calendars';
+
+type MarkedDates = Record<string, any>;
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
