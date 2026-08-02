@@ -3,8 +3,7 @@
 // Computer's localhost is unreachable from the phone.
 // To find your IP: run `ipconfig` in PowerShell, look for IPv4 Address (e.g. 192.168.x.x or 10.0.0.x)
 export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (__DEV__ ? 'http://10.0.0.2:5000' : 'https://plant-doctor-api.somee.com');
+  process.env.EXPO_PUBLIC_API_URL || 'http://plantdoctor.somee.com';
 
 // App Configuration
 export const APP_CONFIG = {

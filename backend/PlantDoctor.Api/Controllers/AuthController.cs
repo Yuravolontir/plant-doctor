@@ -10,10 +10,12 @@ namespace PlantDoctor.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, ILogger<AuthController> logger)
     {
         _authService = authService;
+        _logger = logger;
     }
 
     [HttpPost("register")]
@@ -30,7 +32,8 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new { error = "Registration failed" });
+            _logger.LogError(ex, "Registration failed for {Email}", request.Email);
+            return StatusCode(500, new { error = "Registration failed", detail = ex.Message });
         }
     }
 
