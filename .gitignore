@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Generated native folders
+/ios
+/android
+
+# Backend
+bin/
+obj/
+publish/
+appsettings.Production.json
+appsettings.Development.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+*.apk
+*.ipa
+*.aab
+
+# Logs
+*.log
+logs/
+
+# Temporary
+.cache/
+.temp/
