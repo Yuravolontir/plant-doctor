@@ -1,9 +1,14 @@
-// API Configuration
-// IMPORTANT: When testing on a phone, use your computer's LAN IP (not localhost)
-// Computer's localhost is unreachable from the phone.
-// To find your IP: run `ipconfig` in PowerShell, look for IPv4 Address (e.g. 192.168.x.x or 10.0.0.x)
+import Constants from 'expo-constants';
+
+// Where the app looks for the backend, in order:
+//   1. EXPO_PUBLIC_API_URL — set in .env for local development
+//   2. extra.apiUrl from app.json — baked into release builds
+//   3. the deployed server
+// Never fall back to localhost: on a phone that points at the phone itself.
 export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://plantdoctor.somee.com';
+  process.env.EXPO_PUBLIC_API_URL ||
+  (Constants.expoConfig?.extra?.apiUrl as string | undefined) ||
+  'http://plantdoctor.somee.com';
 
 // App Configuration
 export const APP_CONFIG = {
