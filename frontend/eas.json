@@ -8,19 +8,22 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:5000"
+        "EXPO_PUBLIC_API_URL": "http://plantdoctor.somee.com"
       }
     },
     "preview": {
       "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://plant-doctor-api.somee.com"
+        "EXPO_PUBLIC_API_URL": "http://plantdoctor.somee.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://plant-doctor-api.somee.com"
+        "EXPO_PUBLIC_API_URL": "http://plantdoctor.somee.com"
       }
     }
   },
