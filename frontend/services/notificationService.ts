@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { notificationsApi } from './api';
 
@@ -55,13 +56,20 @@ export async function getExpoPushToken(): Promise<string | null> {
       return null;
     }
 
-    const token = await Notifications.getExpoPushTokenAsync({
-      projectId: 'plant-doctor-2026',
-    });
+    // Requires a real EAS project id; unavailable in Expo Go.
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+    if (!projectId || !/^[0-9a-f-]{36}$/i.test(projectId)) {
+      console.info(
+        'Push notifications need a development build (skipped in Expo Go).'
+      );
+      return null;
+    }
 
+    const token = await Notifications.getExpoPushTokenAsync({ projectId });
     return token.data;
   } catch (error) {
-    console.error('Failed to get push token:', error);
+    // Expected in Expo Go — local notifications still work.
+    console.info('Push token unavailable:', (error as Error).message);
     return null;
   }
 }

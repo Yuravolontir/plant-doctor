@@ -60,14 +60,22 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Called when the server rejects our token, so AuthContext can send the
+// user back to the login screen instead of leaving them on a broken screen.
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler;
+}
+
 // Response interceptor - centralize 401 handling
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     if (error.response?.status === 401) {
-      // Token invalid/expired - clear stored credentials
+      // Token invalid/expired - clear stored credentials and log out
       await AsyncStorage.multiRemove(['jwt_token', 'user']);
-      // AuthContext will pick this up and route back to login
+      onUnauthorized?.();
     }
     return Promise.reject(error);
   }

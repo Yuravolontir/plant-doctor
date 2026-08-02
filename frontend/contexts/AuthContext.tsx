@@ -34,6 +34,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timeout);
   }, []);
 
+  // When the API rejects our token (expired, or issued by a different
+  // backend), drop back to the login screen instead of showing errors.
+  useEffect(() => {
+    let cancelled = false;
+    import('@/services/api').then(({ setUnauthorizedHandler }) => {
+      if (cancelled) return;
+      setUnauthorizedHandler(() => {
+        setUser(null);
+        setIsAuthenticated(false);
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const checkAuthStatus = async () => {
     try {
       const token = await AsyncStorage.getItem('jwt_token');
