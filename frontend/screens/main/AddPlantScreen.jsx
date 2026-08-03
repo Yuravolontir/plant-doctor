@@ -96,37 +96,47 @@ export default function AddPlantScreen({ navigation }) {
               Add New Plant
             </Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              Take a photo or choose from gallery to identify your plant with AI 🤖
+              Take a photo or choose from gallery to identify your plant with AI
+              🤖
             </Text>
           </View>
 
           <View style={styles.illustration}>
             <Text style={styles.illustrationEmoji}>📸</Text>
-            <Text style={[styles.illustrationText, { color: colors.textSecondary }]}>
+            <Text
+              style={[styles.illustrationText, { color: colors.textSecondary }]}
+            >
               Point your camera at a plant
             </Text>
           </View>
 
-          {error &&
-          <View style={[styles.errorBox, { backgroundColor: `${colors.error}15` }]}>
+          {error && (
+            <View
+              style={[
+                styles.errorBox,
+                { backgroundColor: `${colors.error}15` },
+              ]}
+            >
               <Text style={[styles.errorText, { color: colors.error }]}>
                 {error}
               </Text>
             </View>
-          }
+          )}
 
           <TouchableOpacity
             style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-            onPress={() => choosePhoto(takePhoto)}>
-            
+            onPress={() => choosePhoto(takePhoto)}
+          >
             <Text style={styles.primaryButtonText}>📷 Take Photo</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.secondaryButton, { borderColor: colors.primary }]}
-            onPress={() => choosePhoto(pickFromGallery)}>
-            
-            <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>
+            onPress={() => choosePhoto(pickFromGallery)}
+          >
+            <Text
+              style={[styles.secondaryButtonText, { color: colors.primary }]}
+            >
               🖼️ Choose from Gallery
             </Text>
           </TouchableOpacity>
@@ -135,8 +145,8 @@ export default function AddPlantScreen({ navigation }) {
             Tip: Take a clear, well-lit photo for best AI results.
           </Text>
         </ScrollView>
-      </View>);
-
+      </View>
+    );
   }
 
   // ---------- STEP: ANALYZING ----------
@@ -144,39 +154,49 @@ export default function AddPlantScreen({ navigation }) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.analyzingContent}>
-          {image &&
-          <Image source={{ uri: image.uri }} style={styles.analyzingPhoto} />
-          }
+          {image && (
+            <Image source={{ uri: image.uri }} style={styles.analyzingPhoto} />
+          )}
           <View style={styles.analyzingOverlay}>
             <ActivityIndicator size="large" color={colors.primary} />
             <Text style={[styles.analyzingTitle, { color: colors.text }]}>
               Analyzing your plant... 🤖
             </Text>
-            <Text style={[styles.analyzingSubtitle, { color: colors.textSecondary }]}>
+            <Text
+              style={[
+                styles.analyzingSubtitle,
+                { color: colors.textSecondary },
+              ]}
+            >
               Identifying species, health status, and care needs
             </Text>
           </View>
         </View>
-      </View>);
-
+      </View>
+    );
   }
 
   // ---------- STEP: PREVIEW ----------
   if (step === 'preview' && analysis) {
     return (
-      <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.background }]}
+      >
         {/* Photo */}
-        {image &&
-        <View style={styles.previewPhotoContainer}>
+        {image && (
+          <View style={styles.previewPhotoContainer}>
             <Image source={{ uri: image.uri }} style={styles.previewPhoto} />
             <TouchableOpacity
-            style={[styles.retakeButton, { backgroundColor: colors.overlayDark }]}
-            onPress={handleRetake}>
-            
+              style={[
+                styles.retakeButton,
+                { backgroundColor: colors.overlayDark },
+              ]}
+              onPress={handleRetake}
+            >
               <Text style={styles.retakeButtonText}>↻ Retake</Text>
             </TouchableOpacity>
           </View>
-        }
+        )}
 
         {/* AI Results */}
         <View style={[styles.section, { backgroundColor: colors.surface }]}>
@@ -199,31 +219,44 @@ export default function AddPlantScreen({ navigation }) {
             <Text style={[styles.resultLabel, { color: colors.textSecondary }]}>
               Health Status
             </Text>
-            <View style={[
-            styles.healthBadge,
-            { backgroundColor: healthColor(analysis.Health.Status, colors) }]
-            }>
+            <View
+              style={[
+                styles.healthBadge,
+                {
+                  backgroundColor: healthColor(analysis.Health.Status, colors),
+                },
+              ]}
+            >
               <Text style={styles.healthBadgeText}>
                 {analysis.Health.Status}
               </Text>
             </View>
           </View>
 
-          {analysis.Health.Description &&
-          <Text style={[styles.healthDescription, { color: colors.textSecondary }]}>
+          {analysis.Health.Description && (
+            <Text
+              style={[
+                styles.healthDescription,
+                { color: colors.textSecondary },
+              ]}
+            >
               {analysis.Health.Description}
             </Text>
-          }
+          )}
 
           {/* Watering */}
           <View style={styles.subsection}>
             <Text style={[styles.subsectionTitle, { color: colors.text }]}>
               💧 Watering
             </Text>
-            <Text style={[styles.subsectionValue, { color: colors.textSecondary }]}>
+            <Text
+              style={[styles.subsectionValue, { color: colors.textSecondary }]}
+            >
               {analysis.Watering.Frequency}
             </Text>
-            <Text style={[styles.subsectionValue, { color: colors.textSecondary }]}>
+            <Text
+              style={[styles.subsectionValue, { color: colors.textSecondary }]}
+            >
               {analysis.Watering.Instructions}
             </Text>
           </View>
@@ -233,21 +266,36 @@ export default function AddPlantScreen({ navigation }) {
             <Text style={[styles.subsectionTitle, { color: colors.text }]}>
               ☀️ Care
             </Text>
-            {analysis.Care.Light &&
-            <Text style={[styles.subsectionValue, { color: colors.textSecondary }]}>
+            {analysis.Care.Light && (
+              <Text
+                style={[
+                  styles.subsectionValue,
+                  { color: colors.textSecondary },
+                ]}
+              >
                 💡 Light: {analysis.Care.Light}
               </Text>
-            }
-            {analysis.Care.Humidity &&
-            <Text style={[styles.subsectionValue, { color: colors.textSecondary }]}>
+            )}
+            {analysis.Care.Humidity && (
+              <Text
+                style={[
+                  styles.subsectionValue,
+                  { color: colors.textSecondary },
+                ]}
+              >
                 💦 Humidity: {analysis.Care.Humidity}
               </Text>
-            }
-            {analysis.Care.Temperature &&
-            <Text style={[styles.subsectionValue, { color: colors.textSecondary }]}>
+            )}
+            {analysis.Care.Temperature && (
+              <Text
+                style={[
+                  styles.subsectionValue,
+                  { color: colors.textSecondary },
+                ]}
+              >
                 🌡️ Temperature: {analysis.Care.Temperature}
               </Text>
-            }
+            )}
           </View>
         </View>
 
@@ -258,34 +306,34 @@ export default function AddPlantScreen({ navigation }) {
           </Text>
           <TextInput
             style={[
-            styles.nameInput,
-            {
-              backgroundColor: colors.background,
-              color: colors.text,
-              borderColor: colors.border
-            }]
-            }
+              styles.nameInput,
+              {
+                backgroundColor: colors.background,
+                color: colors.text,
+                borderColor: colors.border,
+              },
+            ]}
             placeholder="e.g. Living Room Monstera"
             placeholderTextColor={colors.textSecondary}
             value={plantName}
             onChangeText={setPlantName}
-            maxLength={50} />
-          
+            maxLength={50}
+          />
         </View>
 
         {/* Save Button */}
         <View style={styles.actionContainer}>
           <TouchableOpacity
             style={[styles.saveButton, { backgroundColor: colors.primary }]}
-            onPress={handleSave}>
-            
+            onPress={handleSave}
+          >
             <Text style={styles.saveButtonText}>✓ Add to My Plants</Text>
           </TouchableOpacity>
         </View>
 
         <View style={{ height: Spacing.xxl }} />
-      </ScrollView>);
-
+      </ScrollView>
+    );
   }
 
   // ---------- STEP: SAVING ----------
@@ -298,8 +346,8 @@ export default function AddPlantScreen({ navigation }) {
             Saving your plant...
           </Text>
         </View>
-      </View>);
-
+      </View>
+    );
   }
 
   return null;
@@ -307,107 +355,107 @@ export default function AddPlantScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1
+    flex: 1,
   },
   // Capture step
   captureContent: {
     flexGrow: 1,
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.lg
+    paddingVertical: Spacing.lg,
   },
   header: {
     alignItems: 'center',
-    marginBottom: Spacing.xl
+    marginBottom: Spacing.xl,
   },
   title: {
     ...Typography.headlineMedium,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   subtitle: {
     ...Typography.bodyLarge,
-    textAlign: 'center'
+    textAlign: 'center',
   },
   illustration: {
     alignItems: 'center',
-    paddingVertical: Spacing.xxl
+    paddingVertical: Spacing.xxl,
   },
   illustrationEmoji: {
     fontSize: 80,
-    marginBottom: Spacing.md
+    marginBottom: Spacing.md,
   },
   illustrationText: {
-    ...Typography.bodyLarge
+    ...Typography.bodyLarge,
   },
   errorBox: {
     borderRadius: 8,
     padding: Spacing.md,
-    marginBottom: Spacing.lg
+    marginBottom: Spacing.lg,
   },
   errorText: {
     ...Typography.bodyMedium,
-    textAlign: 'center'
+    textAlign: 'center',
   },
   primaryButton: {
     borderRadius: 8,
     padding: Spacing.lg,
     alignItems: 'center',
-    marginBottom: Spacing.md
+    marginBottom: Spacing.md,
   },
   primaryButtonText: {
     ...Typography.titleMedium,
     color: '#fff',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   secondaryButton: {
     borderRadius: 8,
     padding: Spacing.lg,
     alignItems: 'center',
     borderWidth: 2,
-    marginBottom: Spacing.xl
+    marginBottom: Spacing.xl,
   },
   secondaryButtonText: {
     ...Typography.titleMedium,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   hintText: {
     ...Typography.bodyMedium,
-    textAlign: 'center'
+    textAlign: 'center',
   },
   // Analyzing step
   analyzingContent: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: Spacing.xl
+    paddingHorizontal: Spacing.xl,
   },
   analyzingPhoto: {
     width: 240,
     height: 240,
     borderRadius: 16,
     marginBottom: Spacing.xl,
-    opacity: 0.5
+    opacity: 0.5,
   },
   analyzingOverlay: {
-    alignItems: 'center'
+    alignItems: 'center',
   },
   analyzingTitle: {
     ...Typography.headlineMedium,
     marginTop: Spacing.lg,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   analyzingSubtitle: {
     ...Typography.bodyLarge,
-    textAlign: 'center'
+    textAlign: 'center',
   },
   // Preview step
   previewPhotoContainer: {
     position: 'relative',
     width: '100%',
-    height: 280
+    height: 280,
   },
   previewPhoto: {
     width: '100%',
-    height: '100%'
+    height: '100%',
   },
   retakeButton: {
     position: 'absolute',
@@ -415,95 +463,95 @@ const styles = StyleSheet.create({
     right: Spacing.md,
     borderRadius: 20,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs
+    paddingVertical: Spacing.xs,
   },
   retakeButtonText: {
     ...Typography.labelLarge,
     color: '#fff',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   section: {
     marginHorizontal: Spacing.lg,
     marginVertical: Spacing.sm,
     borderRadius: 12,
-    padding: Spacing.lg
+    padding: Spacing.lg,
   },
   sectionTitle: {
     ...Typography.titleLarge,
-    marginBottom: Spacing.md
+    marginBottom: Spacing.md,
   },
   resultRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.sm
+    paddingVertical: Spacing.sm,
   },
   resultLabel: {
-    ...Typography.bodyLarge
+    ...Typography.bodyLarge,
   },
   resultValue: {
     ...Typography.bodyLarge,
     fontWeight: '600',
     flex: 1,
-    textAlign: 'right'
+    textAlign: 'right',
   },
   healthBadge: {
     borderRadius: 12,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs
+    paddingVertical: Spacing.xs,
   },
   healthBadgeText: {
     ...Typography.labelLarge,
     color: '#fff',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   healthDescription: {
     ...Typography.bodyMedium,
-    marginTop: Spacing.sm
+    marginTop: Spacing.sm,
   },
   subsection: {
     marginTop: Spacing.lg,
     paddingTop: Spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#ccc'
+    borderTopColor: '#ccc',
   },
   subsectionTitle: {
     ...Typography.titleMedium,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   subsectionValue: {
     ...Typography.bodyMedium,
     marginBottom: Spacing.xs,
-    lineHeight: 20
+    lineHeight: 20,
   },
   nameInput: {
     ...Typography.bodyLarge,
     borderWidth: 1,
     borderRadius: 8,
-    padding: Spacing.md
+    padding: Spacing.md,
   },
   actionContainer: {
     paddingHorizontal: Spacing.lg,
-    marginTop: Spacing.md
+    marginTop: Spacing.md,
   },
   saveButton: {
     borderRadius: 8,
     padding: Spacing.lg,
-    alignItems: 'center'
+    alignItems: 'center',
   },
   saveButtonText: {
     ...Typography.titleLarge,
     color: '#fff',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   // Saving step
   savingContent: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   savingText: {
     ...Typography.bodyLarge,
-    marginTop: Spacing.lg
-  }
+    marginTop: Spacing.lg,
+  },
 });

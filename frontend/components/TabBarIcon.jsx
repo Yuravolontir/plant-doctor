@@ -8,15 +8,22 @@ const icons = {
   home: '🏠',
   settings: '⚙️',
   plus: '➕',
-  profile: '👤'
+  profile: '👤',
 };
 
 export function TabBarIcon({ name, color, size }) {
   const emoji = icons[name] || '•';
 
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
       <Text style={{ fontSize: size * 0.7 }}>{emoji}</Text>
-    </View>);
-
+    </View>
+  );
 }

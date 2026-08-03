@@ -15,68 +15,67 @@ import { Typography, Spacing } from '@/constants/colors';
 export default function RegisterScreen({ navigation }) {
   const { colors } = useTheme();
   const { register } = useAuth();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const validateEmail = (email) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
-  const validatePassword = (password) => {
-    if (password.length < 8) return false;
-    if (!/[A-Z]/.test(password)) return false;
-    if (!/[a-z]/.test(password)) return false;
-    if (!/[0-9]/.test(password)) return false;
-    return true;
-  };
-
-  const [errors, setErrors] = useState({
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
+  // One message per field, shown under the field it belongs to.
+  const [errors, setErrors] = useState({});
 
   const handleRegister = async () => {
-    // Reset errors
-    setErrors({ email: '', password: '', confirmPassword: '' });
+    setErrors({});
 
-    // Validation
     if (!email || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
-    if (!validateEmail(email)) {
-      setErrors((prev) => ({ ...prev, email: 'Invalid email format' }));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrors({ email: 'Invalid email format' });
       return;
     }
 
-    if (!validatePassword(password)) {
-      setErrors((prev) => ({
-        ...prev,
-        password: 'Password must be 8+ chars with uppercase, lowercase, and number'
-      }));
+    // Must be long enough and mix letter cases with a digit.
+    const strongEnough =
+      password.length >= 8 &&
+      /[A-Z]/.test(password) &&
+      /[a-z]/.test(password) &&
+      /[0-9]/.test(password);
+
+    if (!strongEnough) {
+      setErrors({
+        password: 'Use 8+ characters with upper, lower and a number',
+      });
       return;
     }
 
     if (password !== confirmPassword) {
-      setErrors((prev) => ({ ...prev, confirmPassword: 'Passwords do not match' }));
+      setErrors({ confirmPassword: 'Passwords do not match' });
       return;
     }
 
     setLoading(true);
     try {
       await register(email, password);
-      // Navigation will be handled by auth context
+      // AuthContext logs us in; Navigation switches screens by itself.
     } catch (error) {
-      Alert.alert('Registration Failed', error.message || 'Could not create account');
+      Alert.alert('Registration Failed', error.message);
     } finally {
       setLoading(false);
     }
   };
+
+  // A field's border turns red while it has an error.
+  const inputStyle = (fieldName) => [
+    styles.input,
+    {
+      backgroundColor: colors.surface,
+      color: colors.text,
+      borderColor: errors[fieldName] ? colors.error : colors.border,
+    },
+  ];
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -87,82 +86,58 @@ export default function RegisterScreen({ navigation }) {
 
         <View style={styles.form}>
           <TextInput
-            style={[
-            styles.input,
-            {
-              backgroundColor: colors.surface,
-              color: colors.text,
-              borderColor: errors.email ? colors.error : colors.border
-            }]
-            }
+            style={inputStyle('email')}
             placeholder="Email"
             placeholderTextColor={colors.textSecondary}
             value={email}
-            onChangeText={(text) => {
-              setEmail(text);
-              setErrors((prev) => ({ ...prev, email: '' }));
-            }}
+            onChangeText={setEmail}
             keyboardType="email-address"
-            autoCapitalize="none" />
-          
-          {errors.email ?
-          <Text style={[styles.errorText, { color: colors.error }]}>{errors.email}</Text> :
-          null}
+            autoCapitalize="none"
+          />
+          {errors.email ? (
+            <Text style={[styles.errorText, { color: colors.error }]}>
+              {errors.email}
+            </Text>
+          ) : null}
 
           <TextInput
-            style={[
-            styles.input,
-            {
-              backgroundColor: colors.surface,
-              color: colors.text,
-              borderColor: errors.password ? colors.error : colors.border
-            }]
-            }
-            placeholder="Password (8+ chars, uppercase, lowercase, number)"
+            style={inputStyle('password')}
+            placeholder="Password (8+ chars, upper, lower, number)"
             placeholderTextColor={colors.textSecondary}
             value={password}
-            onChangeText={(text) => {
-              setPassword(text);
-              setErrors((prev) => ({ ...prev, password: '' }));
-            }}
-            secureTextEntry />
-          
-          {errors.password ?
-          <Text style={[styles.errorText, { color: colors.error }]}>{errors.password}</Text> :
-          null}
+            onChangeText={setPassword}
+            secureTextEntry
+          />
+          {errors.password ? (
+            <Text style={[styles.errorText, { color: colors.error }]}>
+              {errors.password}
+            </Text>
+          ) : null}
 
           <TextInput
-            style={[
-            styles.input,
-            {
-              backgroundColor: colors.surface,
-              color: colors.text,
-              borderColor: errors.confirmPassword ? colors.error : colors.border
-            }]
-            }
+            style={inputStyle('confirmPassword')}
             placeholder="Confirm Password"
             placeholderTextColor={colors.textSecondary}
             value={confirmPassword}
-            onChangeText={(text) => {
-              setConfirmPassword(text);
-              setErrors((prev) => ({ ...prev, confirmPassword: '' }));
-            }}
-            secureTextEntry />
-          
-          {errors.confirmPassword ?
-          <Text style={[styles.errorText, { color: colors.error }]}>{errors.confirmPassword}</Text> :
-          null}
+            onChangeText={setConfirmPassword}
+            secureTextEntry
+          />
+          {errors.confirmPassword ? (
+            <Text style={[styles.errorText, { color: colors.error }]}>
+              {errors.confirmPassword}
+            </Text>
+          ) : null}
 
           <TouchableOpacity
             style={[styles.button, { backgroundColor: colors.primary }]}
             onPress={handleRegister}
-            disabled={loading}>
-            
-            {loading ?
-            <ActivityIndicator color="#fff" /> :
-
-            <Text style={styles.buttonText}>Register</Text>
-            }
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Register</Text>
+            )}
           </TouchableOpacity>
         </View>
 
@@ -171,67 +146,65 @@ export default function RegisterScreen({ navigation }) {
             Already have an account?
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={[styles.link, { color: colors.primary }]}>
-              Login
-            </Text>
+            <Text style={[styles.link, { color: colors.primary }]}>Login</Text>
           </TouchableOpacity>
         </View>
       </View>
-    </View>);
-
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1
+    flex: 1,
   },
   content: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: Spacing.xl
+    paddingHorizontal: Spacing.xl,
   },
   title: {
     ...Typography.headlineLarge,
     textAlign: 'center',
-    marginBottom: Spacing.xxl
+    marginBottom: Spacing.xxl,
   },
   form: {
-    marginBottom: Spacing.xxl
+    marginBottom: Spacing.xxl,
   },
   input: {
     ...Typography.bodyLarge,
     borderWidth: 1,
     borderRadius: 8,
     padding: Spacing.md,
-    marginBottom: Spacing.md
+    marginBottom: Spacing.md,
+  },
+  errorText: {
+    ...Typography.bodyMedium,
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.sm,
   },
   button: {
-    ...Typography.titleMedium,
     borderRadius: 8,
     padding: Spacing.md,
     alignItems: 'center',
-    marginTop: Spacing.md
+    marginTop: Spacing.md,
   },
   buttonText: {
+    ...Typography.titleMedium,
     color: '#fff',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   link: {
     ...Typography.bodyLarge,
     textAlign: 'center',
     marginTop: Spacing.md,
-    fontWeight: '600'
+    fontWeight: '600',
   },
   footer: {
-    alignItems: 'center'
+    alignItems: 'center',
   },
   footerText: {
     ...Typography.bodyLarge,
-    textAlign: 'center'
+    textAlign: 'center',
   },
-  errorText: {
-    ...Typography.bodyMedium,
-    marginTop: -Spacing.sm,
-    marginBottom: Spacing.sm
-  }
 });

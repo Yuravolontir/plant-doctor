@@ -4,18 +4,18 @@ import { API_URL } from '@/constants/config';
 
 const apiClient = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  timeout: 30000 // Longer timeout for image uploads
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 30000, // generous, because photo uploads are large
 });
 
-// Extract a human-readable error message from any axios error
+/**
+ * Turn any axios failure into a sentence we can show the user.
+ */
 export function getErrorMessage(axiosError) {
+  // The server answered, but with an error status.
   if (axiosError.response) {
-    // Server responded with error status
-    const serverMessage = axiosError.response.data?.error ||
-    axiosError.response.data?.message;
+    const serverMessage =
+      axiosError.response.data?.error || axiosError.response.data?.message;
 
     if (serverMessage) return serverMessage;
 
@@ -39,8 +39,8 @@ export function getErrorMessage(axiosError) {
     }
   }
 
+  // The request went out but nothing came back.
   if (axiosError.request) {
-    // No response received - network/timeout
     if (axiosError.code === 'ECONNABORTED') {
       return 'Request timed out. Please check your connection.';
     }
@@ -50,36 +50,33 @@ export function getErrorMessage(axiosError) {
   return 'Something went wrong. Please try again.';
 }
 
-// Request interceptor - attach JWT token
-apiClient.interceptors.request.use(
-  async (config) => {
-    try {
-      const token = await AsyncStorage.getItem('jwt_token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    } catch (error) {
-      console.error('Failed to attach token:', error);
+// Runs before every request: attach the login token so screens never
+// have to think about it.
+apiClient.interceptors.request.use(async (config) => {
+  try {
+    const token = await AsyncStorage.getItem('jwt_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+  } catch (error) {
+    console.error('Failed to attach token:', error);
+  }
+  return config;
+});
 
-// Called when the server rejects our token, so AuthContext can send the
-// user back to the login screen instead of leaving them on a broken screen.
+// AuthContext registers a callback here so it can log the user out
+// when the server stops accepting our token.
 let onUnauthorized = null;
 
 export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
 
-// Response interceptor - centralize 401 handling
+// Runs after every response: a 401 means our token is no longer valid.
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      // Token invalid/expired - clear stored credentials and log out
       await AsyncStorage.multiRemove(['jwt_token', 'user']);
       onUnauthorized?.();
     }
@@ -87,13 +84,12 @@ apiClient.interceptors.response.use(
   }
 );
 
-// API Methods
 export const authApi = {
   login: (email, password) =>
-  apiClient.post('/api/auth/login', { email, password }),
+    apiClient.post('/api/auth/login', { email, password }),
 
   register: (email, password) =>
-  apiClient.post('/api/auth/register', { email, password })
+    apiClient.post('/api/auth/register', { email, password }),
 };
 
 export const plantsApi = {
@@ -101,38 +97,34 @@ export const plantsApi = {
 
   getById: (id) => apiClient.get(`/api/plants/${id}`),
 
-  // Backend CreatePlantRequest expects { name, photoData (base64) } as JSON
+  // The photo travels as base64 text inside JSON.
   create: (name, photoData) =>
-  apiClient.post('/api/plants', { name, photoData }),
+    apiClient.post('/api/plants', { name, photoData }),
 
-  update: (id, data) =>
-  apiClient.put(`/api/plants/${id}`, data),
+  analyze: (photoData) => apiClient.post('/api/plants/analyze', { photoData }),
+
+  update: (id, data) => apiClient.put(`/api/plants/${id}`, data),
 
   delete: (id) => apiClient.delete(`/api/plants/${id}`),
-
-  // Backend AnalyzePlantRequest expects { photoData (base64) } as JSON
-  analyze: (photoData) =>
-  apiClient.post('/api/plants/analyze', { photoData })
 };
 
 export const wateringApi = {
   logWatering: (plantId, notes) =>
-  apiClient.post(`/api/plants/${plantId}/watering`, { notes }),
+    apiClient.post(`/api/plants/${plantId}/watering`, { notes }),
 
-  getLogs: (plantId) =>
-  apiClient.get(`/api/plants/${plantId}/watering`)
+  getLogs: (plantId) => apiClient.get(`/api/plants/${plantId}/watering`),
 };
 
 export const notificationsApi = {
   getAll: () => apiClient.get('/api/notifications'),
 
   create: (plantId, type, scheduledDate) =>
-  apiClient.post('/api/notifications', { plantId, type, scheduledDate }),
+    apiClient.post('/api/notifications', { plantId, type, scheduledDate }),
 
   delete: (id) => apiClient.delete(`/api/notifications/${id}`),
 
   registerPushToken: (token) =>
-  apiClient.post('/api/notifications/register-token', { token })
+    apiClient.post('/api/notifications/register-token', { token }),
 };
 
 export default apiClient;

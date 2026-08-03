@@ -43,8 +43,8 @@ export function ThemeProvider({ children }) {
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, colors }}>
       {children}
-    </ThemeContext.Provider>);
-
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {

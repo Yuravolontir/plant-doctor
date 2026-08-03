@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,13 +10,11 @@ import {
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 
-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, getErrorMessage } from '@/services/api';
-import { formatRelativeDate } from '@/utils/plantHelpers';
-
+import { formatRelativeDate, screenTopPadding } from '@/utils/plantHelpers';
 
 export default function CalendarScreen({ navigation }) {
   const { colors } = useTheme();
@@ -44,253 +42,288 @@ export default function CalendarScreen({ navigation }) {
     }
   };
 
-  // Build marked dates from plant watering schedules
-  const buildMarkedDates = useCallback(() => {
+  // Which days to highlight in the calendar, and in which colour.
+  const buildMarkedDates = () => {
     const marked = {};
 
     plants.forEach((plant) => {
       if (!plant.NextWateringDate) return;
 
-      const dateStr = new Date(plant.NextWateringDate).toISOString().split('T')[0];
-      const existing = marked[dateStr];
-
-      const count = (existing?.markedDotCount || 0) + 1;
+      const dateStr = new Date(plant.NextWateringDate)
+        .toISOString()
+        .split('T')[0];
       const isOverdue = plant.DaysUntilWatering < 0;
+
+      // Another plant may already have marked this day — add a dot to the
+      // ones that are there instead of replacing them.
+      const dotsSoFar = marked[dateStr]?.dots || [];
 
       marked[dateStr] = {
         selected: dateStr === selectedDate,
         selectedColor: colors.primary,
         dots: [
-        {
-          key: `watering-${plant.Id}`,
-          color: isOverdue ? colors.error : colors.primary
-        }],
-
-        markedDotCount: count,
-        customStyles: {
-          container: {
-            backgroundColor: isOverdue ? `${colors.error}30` : `${colors.primary}30`,
-            borderRadius: 6
-          }
-        }
+          ...dotsSoFar,
+          {
+            key: `plant-${plant.Id}`,
+            color: isOverdue ? colors.error : colors.primary,
+          },
+        ],
       };
     });
 
     return marked;
-  }, [plants, selectedDate, colors]);
-
-  // Get plants that need watering on the selected date
-  const getPlantsForDate = useCallback(
-    (dateStr) => {
-      return plants.filter((plant) => {
-        if (!plant.NextWateringDate) return false;
-        const plantDate = new Date(plant.NextWateringDate).toISOString().split('T')[0];
-        return plantDate === dateStr;
-      });
-    },
-    [plants]
-  );
+  };
 
   const handleDayPress = (day) => {
     setSelectedDate(day.dateString);
   };
 
-  const selectedPlants = getPlantsForDate(selectedDate);
+  // Plants due on the day the user tapped.
+  const selectedPlants = plants.filter((plant) => {
+    if (!plant.NextWateringDate) return false;
+    const plantDate = new Date(plant.NextWateringDate)
+      .toISOString()
+      .split('T')[0];
+    return plantDate === selectedDate;
+  });
 
-  if (loading) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Math.max(insets.top || 0, 64) }]}>
+  return (
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+          paddingTop: screenTopPadding(insets),
+        },
+      ]}
+    >
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: colors.text }]}>
+          Watering Calendar
+        </Text>
+      </View>
+
+      {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
             Loading calendar...
           </Text>
         </View>
-      </View>);
+      ) : (
+        <>
+          <Calendar
+            onDayPress={handleDayPress}
+            markedDates={buildMarkedDates()}
+            markingType="multi-dot"
+            theme={{
+              backgroundColor: colors.background,
+              calendarBackground: colors.surface,
+              textSectionTitleColor: colors.textSecondary,
+              selectedDayTextColor: '#fff',
+              todayTextColor: colors.primary,
+              dayTextColor: colors.text,
+              textDisabledColor: colors.border,
+              monthTextColor: colors.text,
+              arrowColor: colors.primary,
+              textDayFontFamily: 'System',
+              textMonthFontFamily: 'System',
+              textDayHeaderFontFamily: 'System',
+              textDayFontSize: 16,
+              textMonthFontSize: 18,
+              textDayHeaderFontSize: 13,
+            }}
+            style={styles.calendar}
+          />
 
-  }
+          {/* Legend */}
+          <View style={styles.legendRow}>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: colors.primary }]}
+              />
+              <Text
+                style={[styles.legendText, { color: colors.textSecondary }]}
+              >
+                Scheduled
+              </Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: colors.error }]}
+              />
+              <Text
+                style={[styles.legendText, { color: colors.textSecondary }]}
+              >
+                Overdue
+              </Text>
+            </View>
+          </View>
 
-  return (
-    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Math.max(insets.top || 0, 64) }]}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>Watering Calendar</Text>
-      </View>
-
-      <Calendar
-        onDayPress={handleDayPress}
-        markedDates={buildMarkedDates()}
-        markingType="multi-dot"
-        theme={{
-          backgroundColor: colors.background,
-          calendarBackground: colors.surface,
-          textSectionTitleColor: colors.textSecondary,
-          selectedDayTextColor: '#fff',
-          todayTextColor: colors.primary,
-          dayTextColor: colors.text,
-          textDisabledColor: colors.border,
-          monthTextColor: colors.text,
-          arrowColor: colors.primary,
-          textDayFontFamily: 'System',
-          textMonthFontFamily: 'System',
-          textDayHeaderFontFamily: 'System',
-          textDayFontSize: 16,
-          textMonthFontSize: 18,
-          textDayHeaderFontSize: 13
-        }}
-        style={styles.calendar} />
-      
-
-      {/* Legend */}
-      <View style={styles.legendRow}>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-          <Text style={[styles.legendText, { color: colors.textSecondary }]}>
-            Scheduled
-          </Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: colors.error }]} />
-          <Text style={[styles.legendText, { color: colors.textSecondary }]}>
-            Overdue
-          </Text>
-        </View>
-      </View>
-
-      {/* Selected date plants */}
-      <View style={[styles.dateSection, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.dateSectionTitle, { color: colors.text }]}>
-          {formatRelativeDate(selectedDate)}
-        </Text>
-
-        {selectedPlants.length === 0 ?
-        <View style={styles.emptyDateState}>
-            <Text style={styles.emptyDateEmoji}>🌿</Text>
-            <Text style={[styles.emptyDateText, { color: colors.textSecondary }]}>
-              No plants need watering this day
+          {/* Selected date plants */}
+          <View
+            style={[styles.dateSection, { backgroundColor: colors.surface }]}
+          >
+            <Text style={[styles.dateSectionTitle, { color: colors.text }]}>
+              {formatRelativeDate(selectedDate)}
             </Text>
-          </View> :
 
-        <FlatList
-          data={selectedPlants}
-          keyExtractor={(item) => item.Id.toString()}
-          renderItem={({ item }) =>
-          <TouchableOpacity
-            style={[
-            styles.plantRow,
-            { borderBottomColor: colors.border }]
-            }
-            onPress={() =>
-            navigation.navigate('PlantDetail', { plantId: item.Id })
-            }>
-            
-                {item.PhotoUrl ?
-            <Image source={{ uri: item.PhotoUrl }} style={styles.plantThumb} /> :
-
-            <View style={[styles.plantThumbPlaceholder, { backgroundColor: colors.border }]}>
-                    <Text style={styles.plantThumbEmoji}>🌱</Text>
-                  </View>
-            }
-                <View style={styles.plantInfo}>
-                  <Text style={[styles.plantRowName, { color: colors.text }]} numberOfLines={1}>
-                    {item.Name}
-                  </Text>
-                  {item.Species &&
-              <Text style={[styles.plantRowSpecies, { color: colors.textSecondary }]} numberOfLines={1}>
-                      {item.Species}
-                    </Text>
-              }
-                </View>
-                <Text style={[styles.waterBadge, { color: colors.primary }]}>
-                  💧 {item.DaysUntilWatering < 0 ?
-              `Overdue ${Math.abs(item.DaysUntilWatering)}d` :
-              'Today'}
+            {selectedPlants.length === 0 ? (
+              <View style={styles.emptyDateState}>
+                <Text style={styles.emptyDateEmoji}>🌿</Text>
+                <Text
+                  style={[
+                    styles.emptyDateText,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  No plants need watering this day
                 </Text>
-              </TouchableOpacity>
-          }
-          scrollEnabled={false} />
-
-        }
-      </View>
-    </View>);
-
+              </View>
+            ) : (
+              <FlatList
+                data={selectedPlants}
+                keyExtractor={(item) => item.Id.toString()}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={[
+                      styles.plantRow,
+                      { borderBottomColor: colors.border },
+                    ]}
+                    onPress={() =>
+                      navigation.navigate('PlantDetail', { plantId: item.Id })
+                    }
+                  >
+                    {item.PhotoUrl ? (
+                      <Image
+                        source={{ uri: item.PhotoUrl }}
+                        style={styles.plantThumb}
+                      />
+                    ) : (
+                      <View
+                        style={[
+                          styles.plantThumbPlaceholder,
+                          { backgroundColor: colors.border },
+                        ]}
+                      >
+                        <Text style={styles.plantThumbEmoji}>🌱</Text>
+                      </View>
+                    )}
+                    <View style={styles.plantInfo}>
+                      <Text
+                        style={[styles.plantRowName, { color: colors.text }]}
+                        numberOfLines={1}
+                      >
+                        {item.Name}
+                      </Text>
+                      {item.Species && (
+                        <Text
+                          style={[
+                            styles.plantRowSpecies,
+                            { color: colors.textSecondary },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {item.Species}
+                        </Text>
+                      )}
+                    </View>
+                    <Text
+                      style={[styles.waterBadge, { color: colors.primary }]}
+                    >
+                      💧{' '}
+                      {item.DaysUntilWatering < 0
+                        ? `Overdue ${Math.abs(item.DaysUntilWatering)}d`
+                        : 'Today'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                scrollEnabled={false}
+              />
+            )}
+          </View>
+        </>
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1
+    flex: 1,
   },
   header: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md
+    paddingVertical: Spacing.md,
   },
   title: {
-    ...Typography.headlineMedium
+    ...Typography.headlineMedium,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   loadingText: {
     ...Typography.bodyLarge,
-    marginTop: Spacing.md
+    marginTop: Spacing.md,
   },
   calendar: {
     marginHorizontal: Spacing.md,
     borderRadius: 12,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   legendRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: Spacing.lg,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs
+    gap: Spacing.xs,
   },
   legendDot: {
     width: 8,
     height: 8,
-    borderRadius: 4
+    borderRadius: 4,
   },
   legendText: {
-    ...Typography.bodyMedium
+    ...Typography.bodyMedium,
   },
   dateSection: {
     flex: 1,
     marginHorizontal: Spacing.md,
     borderRadius: 12,
-    padding: Spacing.lg
+    padding: Spacing.lg,
   },
   dateSectionTitle: {
     ...Typography.titleLarge,
-    marginBottom: Spacing.md
+    marginBottom: Spacing.md,
   },
   emptyDateState: {
     alignItems: 'center',
-    paddingVertical: Spacing.xl
+    paddingVertical: Spacing.xl,
   },
   emptyDateEmoji: {
     fontSize: 48,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   emptyDateText: {
-    ...Typography.bodyLarge
+    ...Typography.bodyLarge,
   },
   plantRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: Spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   plantThumb: {
     width: 48,
     height: 48,
     borderRadius: 8,
-    marginRight: Spacing.md
+    marginRight: Spacing.md,
   },
   plantThumbPlaceholder: {
     width: 48,
@@ -298,23 +331,23 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: Spacing.md,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   plantThumbEmoji: {
-    fontSize: 24
+    fontSize: 24,
   },
   plantInfo: {
-    flex: 1
+    flex: 1,
   },
   plantRowName: {
     ...Typography.titleMedium,
-    marginBottom: 2
+    marginBottom: 2,
   },
   plantRowSpecies: {
-    ...Typography.bodyMedium
+    ...Typography.bodyMedium,
   },
   waterBadge: {
     ...Typography.bodyMedium,
-    fontWeight: '600'
-  }
+    fontWeight: '600',
+  },
 });
