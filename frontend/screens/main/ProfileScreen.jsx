@@ -13,6 +13,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typography, Spacing } from '@/constants/colors';
 import { APP_CONFIG } from '@/constants/config';
+import { screenTopPadding } from '@/utils/plantHelpers';
 
 export default function ProfileScreen({ navigation }) {
   const { user, logout } = useAuth();
@@ -61,7 +62,7 @@ export default function ProfileScreen({ navigation }) {
           styles.header,
           {
             backgroundColor: colors.primary,
-            paddingTop: Math.max(insets.top || 0, 64) + Spacing.xxl,
+            paddingTop: screenTopPadding(insets) + Spacing.xxl,
           },
         ]}
       >

@@ -79,13 +79,14 @@
 
 ## Этап 3. Убрать церемонию вокруг хуков
 
-- [ ] ⏳ `CalendarScreen.jsx` — снять `useCallback` с `buildMarkedDates`
-- [ ] ⏳ `CalendarScreen.jsx` — снять `useCallback` с `getPlantsForDate`
-- [ ] ⏳ `PlantDetailScreen.jsx` — `loadPlant` без `useCallback`,
+- [x] ✅ `CalendarScreen.jsx` — снять `useCallback` с `buildMarkedDates`
+- [x] ✅ `CalendarScreen.jsx` — `getPlantsForDate` свёрнут в `selectedPlants`
+      (была одна точка вызова — функция не нужна вовсе)
+- [x] ✅ `PlantDetailScreen.jsx` — `loadPlant` без `useCallback`,
       `useEffect(..., [plantId])`
-- [ ] ⏳ Убрать `useCallback` из импортов, где он больше не нужен
-- [ ] ⏳ Проверить: карточка растения открывается, календарь отмечает даты
-- [ ] ⏳ Сборка + коммит
+- [x] ✅ Убрать `useCallback` из импортов обоих файлов
+- [x] ✅ Сборка `3.65 MB` + коммит `7ce5ac4`
+- [ ] ⏳ **Проверить** (этап 6): карточка открывается, календарь отмечает даты
 
 ---
 

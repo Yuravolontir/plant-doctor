@@ -17,7 +17,7 @@ import { Typography, Spacing } from '@/constants/colors';
 import { notificationsApi, plantsApi, getErrorMessage } from '@/services/api';
 
 import { getScheduledNotifications } from '@/services/notificationService';
-import { formatRelativeDate } from '@/utils/plantHelpers';
+import { formatRelativeDate, screenTopPadding } from '@/utils/plantHelpers';
 
 export default function RemindersScreen({ navigation }) {
   const { colors } = useTheme();
@@ -175,34 +175,13 @@ export default function RemindersScreen({ navigation }) {
     </View>
   );
 
-  if (loading) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: colors.background,
-            paddingTop: Math.max(insets.top || 0, 64),
-          },
-        ]}
-      >
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-            Loading reminders...
-          </Text>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View
       style={[
         styles.container,
         {
           backgroundColor: colors.background,
-          paddingTop: Math.max(insets.top || 0, 64),
+          paddingTop: screenTopPadding(insets),
         },
       ]}
     >
@@ -216,79 +195,96 @@ export default function RemindersScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      {/* Stats bar */}
-      <View style={[styles.statsBar, { backgroundColor: colors.surface }]}>
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: colors.text }]}>
-            {notifications.filter((n) => !n.IsSent).length}
-          </Text>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-            Active
+      {loading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+            Loading reminders...
           </Text>
         </View>
-        <View style={styles.statDivider} />
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: colors.text }]}>
-            {localCount}
-          </Text>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-            On Device
-          </Text>
-        </View>
-        <View style={styles.statDivider} />
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: colors.text }]}>
-            {notifications.filter((n) => n.IsSent).length}
-          </Text>
-          <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-            Sent
-          </Text>
-        </View>
-      </View>
-
-      {error && (
-        <View
-          style={[styles.errorBox, { backgroundColor: `${colors.error}15` }]}
-        >
-          <Text style={[styles.errorText, { color: colors.error }]}>
-            {error}
-          </Text>
-          <TouchableOpacity onPress={loadData}>
-            <Text style={[styles.retryText, { color: colors.primary }]}>
-              Retry
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      <FlatList
-        data={sortedNotifications}
-        renderItem={renderReminder}
-        keyExtractor={(item) => item.Id.toString()}
-        contentContainerStyle={
-          notifications.length === 0 ? styles.emptyList : styles.listContent
-        }
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🔔</Text>
-            <Text style={[styles.emptyTitle, { color: colors.text }]}>
-              No reminders yet
-            </Text>
-            <Text
-              style={[styles.emptySubtitle, { color: colors.textSecondary }]}
-            >
-              Add a reminder to get notified when your plants need water.
-            </Text>
+      ) : (
+        <>
+          {/* Stats bar */}
+          <View style={[styles.statsBar, { backgroundColor: colors.surface }]}>
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.text }]}>
+                {notifications.filter((n) => !n.IsSent).length}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                Active
+              </Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.text }]}>
+                {localCount}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                On Device
+              </Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.text }]}>
+                {notifications.filter((n) => n.IsSent).length}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                Sent
+              </Text>
+            </View>
           </View>
-        }
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
+
+          {error && (
+            <View
+              style={[
+                styles.errorBox,
+                { backgroundColor: `${colors.error}15` },
+              ]}
+            >
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {error}
+              </Text>
+              <TouchableOpacity onPress={loadData}>
+                <Text style={[styles.retryText, { color: colors.primary }]}>
+                  Retry
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          <FlatList
+            data={sortedNotifications}
+            renderItem={renderReminder}
+            keyExtractor={(item) => item.Id.toString()}
+            contentContainerStyle={
+              notifications.length === 0 ? styles.emptyList : styles.listContent
+            }
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyEmoji}>🔔</Text>
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                  No reminders yet
+                </Text>
+                <Text
+                  style={[
+                    styles.emptySubtitle,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  Add a reminder to get notified when your plants need water.
+                </Text>
+              </View>
+            }
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={colors.primary}
+              />
+            }
           />
-        }
-      />
+        </>
+      )}
 
       {/* Add Reminder Modal */}
       <Modal

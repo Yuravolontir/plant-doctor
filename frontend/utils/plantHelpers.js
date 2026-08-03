@@ -4,6 +4,17 @@
  */
 
 /**
+ * Top padding that keeps a screen's header clear of the notch or the
+ * Dynamic Island. `insets` comes from useSafeAreaInsets().
+ *
+ * The system value alone is too small on some iPhones, so we never go
+ * below 64.
+ */
+export function screenTopPadding(insets) {
+  return Math.max(insets.top || 0, 64);
+}
+
+/**
  * Colour for a health badge. `colors` comes from useTheme().
  */
 export function healthColor(status, colors) {

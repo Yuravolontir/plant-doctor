@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, getErrorMessage } from '@/services/api';
-import { healthColor } from '@/utils/plantHelpers';
+import { healthColor, screenTopPadding } from '@/utils/plantHelpers';
 
 export default function MyPlantsScreen({ navigation }) {
   const { colors } = useTheme();
@@ -192,8 +192,7 @@ export default function MyPlantsScreen({ navigation }) {
         styles.container,
         {
           backgroundColor: colors.background,
-          // Keep the header clear of the notch / Dynamic Island.
-          paddingTop: Math.max(insets.top || 0, 64),
+          paddingTop: screenTopPadding(insets),
         },
       ]}
     >
