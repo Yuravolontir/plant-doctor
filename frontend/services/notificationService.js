@@ -93,9 +93,12 @@ export async function registerPushTokenWithBackend() {
  * Schedule a local watering reminder notification.
  * Returns the notification identifier, or null on failure.
  */
-export async function scheduleWateringReminder(options) {
-  const { plantId, plantName, wateringDate, species } = options;
-
+export async function scheduleWateringReminder(
+  plantId,
+  plantName,
+  wateringDate,
+  species
+) {
   try {
     // Don't schedule if the date is in the past
     if (wateringDate.getTime() < Date.now()) {

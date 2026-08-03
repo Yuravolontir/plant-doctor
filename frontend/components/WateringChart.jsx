@@ -32,24 +32,23 @@ export function WateringChart({ logs, wateringFrequency }) {
     (a, b) => new Date(a.WateredAt).getTime() - new Date(b.WateredAt).getTime()
   );
 
-  // Calculate days between waterings
-  const intervals = [];
-  const labels = [];
+  // Days between each watering and the one before it.
+  const intervals = sorted.map((log, i) => {
+    // The first watering has nothing to compare against, so we show the
+    // recommended frequency for it.
+    if (i === 0) return wateringFrequency;
 
-  for (let i = 0; i < sorted.length; i++) {
-    if (i === 0) {
-      intervals.push(wateringFrequency);
-    } else {
-      const prev = new Date(sorted[i - 1].WateredAt).getTime();
-      const curr = new Date(sorted[i].WateredAt).getTime();
-      intervals.push(Math.round((curr - prev) / 86400000));
-    }
+    const previous = new Date(sorted[i - 1].WateredAt);
+    const current = new Date(log.WateredAt);
+    return Math.round((current - previous) / 86400000); // ms in a day
+  });
 
-    const date = new Date(sorted[i].WateredAt);
-    labels.push(
-      date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    );
-  }
+  const labels = sorted.map((log) =>
+    new Date(log.WateredAt).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    })
+  );
 
   // Limit to last 8 entries for readability
   const displayIntervals = intervals.slice(-8);

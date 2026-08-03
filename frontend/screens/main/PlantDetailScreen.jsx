@@ -79,12 +79,12 @@ export default function PlantDetailScreen({ route, navigation }) {
       const updated = await loadPlant();
 
       if (updated?.NextWateringDate) {
-        await scheduleWateringReminder({
-          plantId: updated.Id,
-          plantName: updated.Name,
-          wateringDate: new Date(updated.NextWateringDate),
-          species: updated.Species || undefined,
-        });
+        await scheduleWateringReminder(
+          updated.Id,
+          updated.Name,
+          new Date(updated.NextWateringDate),
+          updated.Species
+        );
       }
 
       Alert.alert('✓ Watered!', 'Your plant has been marked as watered.');
