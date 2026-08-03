@@ -11,15 +11,6 @@ interface AuthContextType {
   logout: () => Promise<void>;
 }
 
-interface AuthContextType {
-  isAuthenticated: boolean;
-  isAuthLoading: boolean;
-  user: User | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-}
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
