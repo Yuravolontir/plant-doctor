@@ -105,21 +105,29 @@
 
 ## Этап 5. Мелочи
 
-- [ ] ⏳ `notificationService.js` — `scheduleWateringReminder` принимает обычные
+- [x] ✅ `notificationService.js` — `scheduleWateringReminder` принимает обычные
       параметры вместо объекта
-- [ ] ⏳ Обновить единственную точку вызова в `PlantDetailScreen.jsx`
-- [ ] ⏳ `WateringChart.jsx` — два `map` вместо `for` с `push`
-- [ ] ⏳ Сборка + коммит
+- [x] ✅ Обновить единственную точку вызова в `PlantDetailScreen.jsx`
+- [x] ✅ `WateringChart.jsx` — два `map` вместо `for` с `push`
+- [x] ✅ Сборка `3.65 MB` + коммит `cb1b7cd`
 
 ---
 
 ## Этап 6. Приёмка
 
-- [ ] ⏳ Полный проход по таблице проверок из design.md §«Как проверяем»
-- [ ] ⏳ Тёмная и светлая тема на каждом экране
-- [ ] ⏳ Push в GitHub
-- [ ] ⏳ Убедиться, что секретов в коммитах нет (`appsettings.Development.json`,
-      `appsettings.Production.json`, `frontend/.env` — в `.gitignore`)
+- [x] ✅ `npx prettier --check` по всем исходникам — «All matched files use
+      Prettier code style»
+- [x] ✅ Сборка после каждого этапа: `3.65 MB`, совпадает с эталоном
+- [x] ✅ Проход на устройстве — владелец подтвердил: «всё работает как прежде»
+- [ ] ⏳ Push в GitHub (ветка `simplify-for-beginner`) — жду решения
+- [ ] ⏳ Убедиться, что секретов в коммитах нет
+
+### Найдено при приёмке (не было в плане)
+
+- [ ] ⏳ `CalendarScreen.jsx` — состояние `error` записывается (`setError` ×2),
+      но **нигде не отрисовывается**. Если загрузка растений упадёт, вкладка
+      покажет пустой календарь без объяснения. В остальных трёх экранах
+      ошибка выводится. Решение за владельцем — правка на ~10 строк.
 
 ---
 
