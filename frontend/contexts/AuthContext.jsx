@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { authApi, setUnauthorizedHandler } from '@/services/api';
 
 const AuthContext = createContext(undefined);
 
@@ -8,112 +9,81 @@ export function AuthProvider({ children }) {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [user, setUser] = useState(null);
 
+  // On startup: look for a token saved from a previous session.
   useEffect(() => {
     checkAuthStatus();
-    // Safety timeout: never stay stuck on loading
-    const timeout = setTimeout(() => setIsAuthLoading(false), 2000);
-    return () => clearTimeout(timeout);
   }, []);
 
-  // When the API rejects our token (expired, or issued by a different
-  // backend), drop back to the login screen instead of showing errors.
+  // If the server ever rejects our token, go back to the login screen
+  // instead of leaving the user on a screen that only shows errors.
   useEffect(() => {
-    let cancelled = false;
-    import('@/services/api').then(({ setUnauthorizedHandler }) => {
-      if (cancelled) return;
-      setUnauthorizedHandler(() => {
-        setUser(null);
-        setIsAuthenticated(false);
-      });
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setIsAuthenticated(false);
     });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   const checkAuthStatus = async () => {
     try {
       const token = await AsyncStorage.getItem('jwt_token');
-      const userStr = await AsyncStorage.getItem('user');
+      const savedUser = await AsyncStorage.getItem('user');
 
-      if (token && userStr) {
-        setUser(JSON.parse(userStr));
+      if (token && savedUser) {
+        setUser(JSON.parse(savedUser));
         setIsAuthenticated(true);
       }
     } catch (error) {
-      console.error('Failed to check auth status:', error);
+      console.error('Failed to read saved login:', error);
     } finally {
       setIsAuthLoading(false);
     }
   };
 
+  // Both login and register end the same way: save the token and the user,
+  // then mark the app as logged in.
+  const saveSession = async (token, userData) => {
+    await AsyncStorage.setItem('jwt_token', token);
+    await AsyncStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+    setIsAuthenticated(true);
+  };
+
   const login = async (email, password) => {
     try {
-      const { authApi } = await import('@/services/api');
       const response = await authApi.login(email, password);
-
-      // Backend returns PascalCase: { Token, User }
-      const { Token: token, User: userData } = response.data;
-
-      await AsyncStorage.setItem('jwt_token', token);
-      await AsyncStorage.setItem('user', JSON.stringify(userData));
-
-      setUser(userData);
-      setIsAuthenticated(true);
+      // The C# backend sends PascalCase keys: { Token, User }
+      await saveSession(response.data.Token, response.data.User);
     } catch (error) {
-      console.error('Login failed:', error);
-      const errorMessage = error.response?.data?.error || 'Login failed. Please try again.';
-      throw new Error(errorMessage);
+      throw new Error(
+        error.response?.data?.error || 'Login failed. Please try again.'
+      );
     }
   };
 
   const register = async (email, password) => {
     try {
-      const { authApi } = await import('@/services/api');
       const response = await authApi.register(email, password);
-
-      // Backend returns PascalCase: { Token, User }
-      const { Token: token, User: userData } = response.data;
-
-      await AsyncStorage.setItem('jwt_token', token);
-      await AsyncStorage.setItem('user', JSON.stringify(userData));
-
-      setUser(userData);
-      setIsAuthenticated(true);
+      await saveSession(response.data.Token, response.data.User);
     } catch (error) {
-      console.error('Registration failed:', error);
-      const errorMessage = error.response?.data?.error || 'Registration failed. Please try again.';
-      throw new Error(errorMessage);
+      throw new Error(
+        error.response?.data?.error || 'Registration failed. Please try again.'
+      );
     }
   };
 
   const logout = async () => {
-    try {
-      await AsyncStorage.removeItem('jwt_token');
-      await AsyncStorage.removeItem('user');
-
-      setUser(null);
-      setIsAuthenticated(false);
-    } catch (error) {
-      console.error('Logout failed:', error);
-      throw error;
-    }
+    await AsyncStorage.multiRemove(['jwt_token', 'user']);
+    setUser(null);
+    setIsAuthenticated(false);
   };
 
   return (
     <AuthContext.Provider
-      value={{
-        isAuthenticated,
-        isAuthLoading,
-        user,
-        login,
-        register,
-        logout
-      }}>
-      
+      value={{ isAuthenticated, isAuthLoading, user, login, register, logout }}
+    >
       {children}
-    </AuthContext.Provider>);
-
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

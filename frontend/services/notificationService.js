@@ -127,37 +127,13 @@ options)
 }
 
 /**
- * Cancel a scheduled notification by identifier.
+ * List reminders currently scheduled on this device.
  */
-export async function cancelScheduledNotification(identifier) {
-  try {
-    await Notifications.cancelScheduledNotificationAsync(identifier);
-  } catch (error) {
-    console.error('Failed to cancel notification:', error);
-  }
-}
-
-/**
- * Cancel all scheduled notifications.
- */
-export async function cancelAllScheduledNotifications() {
-  try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-  } catch (error) {
-    console.error('Failed to cancel all notifications:', error);
-  }
-}
-
-/**
- * Get all scheduled notifications.
- */
-export async function getScheduledNotifications()
-
-{
+export async function getScheduledNotifications() {
   try {
     return await Notifications.getAllScheduledNotificationsAsync();
   } catch (error) {
-    console.error('Failed to get scheduled notifications:', error);
+    console.error('Failed to read scheduled notifications:', error);
     return [];
   }
 }
@@ -166,24 +142,17 @@ export async function getScheduledNotifications()
  * Set up a listener for incoming notifications (when app is open).
  * Returns an unsubscribe function.
  */
-export function setupNotificationListeners(
-onNotificationReceived,
-onNotificationTapped)
-{
+export function setupNotificationListeners(onReceived, onTapped) {
   const receivedSubscription = Notifications.addNotificationReceivedListener(
-    (notification) => {
-      console.log('Notification received:', notification);
-      onNotificationReceived?.(notification);
-    }
+    (notification) => onReceived?.(notification)
   );
 
-  const tappedSubscription = Notifications.addNotificationResponseReceivedListener(
-    (response) => {
-      console.log('Notification tapped:', response);
-      onNotificationTapped?.(response);
-    }
-  );
+  const tappedSubscription =
+    Notifications.addNotificationResponseReceivedListener(
+      (response) => onTapped?.(response)
+    );
 
+  // Call this to stop listening (used when the user logs out).
   return () => {
     receivedSubscription.remove();
     tappedSubscription.remove();

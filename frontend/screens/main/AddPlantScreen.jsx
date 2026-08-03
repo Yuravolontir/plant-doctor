@@ -14,6 +14,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, getErrorMessage } from '@/services/api';
 import { takePhoto, pickFromGallery } from '@/services/imageHelper';
+import { healthColor } from '@/utils/plantHelpers';
 
 export default function AddPlantScreen({ navigation }) {
   const { colors } = useTheme();
@@ -24,27 +25,16 @@ export default function AddPlantScreen({ navigation }) {
   const [plantName, setPlantName] = useState('');
   const [error, setError] = useState(null);
 
-  const handleTakePhoto = async () => {
+  // Camera and gallery do the same thing once we have a photo, so both
+  // buttons go through here — `getPhoto` is whichever one the user picked.
+  const choosePhoto = async (getPhoto) => {
     setError(null);
     try {
-      const captured = await takePhoto();
-      if (captured) {
-        setImage(captured);
-        await analyzeImage(captured.base64);
-      }
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  };
+      const photo = await getPhoto();
+      if (!photo) return; // user backed out
 
-  const handlePickFromGallery = async () => {
-    setError(null);
-    try {
-      const picked = await pickFromGallery();
-      if (picked) {
-        setImage(picked);
-        await analyzeImage(picked.base64);
-      }
+      setImage(photo);
+      await analyzeImage(photo.base64);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -54,11 +44,9 @@ export default function AddPlantScreen({ navigation }) {
     setStep('analyzing');
     try {
       const response = await plantsApi.analyze(base64);
-      const result = response.data;
 
-      setAnalysis(result);
-      // Pre-fill name with species
-      setPlantName(result.Species || '');
+      setAnalysis(response.data);
+      setPlantName(response.data.Species || ''); // pre-fill with what AI found
       setStep('preview');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -129,14 +117,14 @@ export default function AddPlantScreen({ navigation }) {
 
           <TouchableOpacity
             style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-            onPress={handleTakePhoto}>
+            onPress={() => choosePhoto(takePhoto)}>
             
             <Text style={styles.primaryButtonText}>📷 Take Photo</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.secondaryButton, { borderColor: colors.primary }]}
-            onPress={handlePickFromGallery}>
+            onPress={() => choosePhoto(pickFromGallery)}>
             
             <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>
               🖼️ Choose from Gallery
@@ -175,13 +163,6 @@ export default function AddPlantScreen({ navigation }) {
 
   // ---------- STEP: PREVIEW ----------
   if (step === 'preview' && analysis) {
-    const getHealthColor = (status) => {
-      if (status === 'Healthy') return colors.success;
-      if (status === 'Warning') return colors.warning;
-      if (status === 'Critical' || status === 'Sick') return colors.error;
-      return colors.textSecondary;
-    };
-
     return (
       <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
         {/* Photo */}
@@ -220,7 +201,7 @@ export default function AddPlantScreen({ navigation }) {
             </Text>
             <View style={[
             styles.healthBadge,
-            { backgroundColor: getHealthColor(analysis.Health.Status) }]
+            { backgroundColor: healthColor(analysis.Health.Status, colors) }]
             }>
               <Text style={styles.healthBadgeText}>
                 {analysis.Health.Status}

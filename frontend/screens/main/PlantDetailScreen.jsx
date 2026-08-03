@@ -16,6 +16,7 @@ import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, wateringApi, getErrorMessage } from '@/services/api';
 import { scheduleWateringReminder } from '@/services/notificationService';
 import { WateringChart } from '@/components/WateringChart';
+import { healthColor, formatDate } from '@/utils/plantHelpers';
 
 
 export default function PlantDetailScreen({ route, navigation }) {
@@ -121,23 +122,6 @@ export default function PlantDetailScreen({ route, navigation }) {
     }
   };
 
-  const getHealthColor = (status) => {
-    if (status === 'Healthy') return colors.success;
-    if (status === 'Warning') return colors.warning;
-    if (status === 'Critical' || status === 'Sick') return colors.error;
-    return colors.textSecondary;
-  };
-
-  const formatDate = (dateStr) => {
-    if (!dateStr) return 'Unknown';
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-  };
-
   if (loading) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -211,7 +195,7 @@ export default function PlantDetailScreen({ route, navigation }) {
           <View
             style={[
             styles.healthBadge,
-            { backgroundColor: getHealthColor(plant.HealthStatus) }]
+            { backgroundColor: healthColor(plant.HealthStatus, colors) }]
             }>
             
             <Text style={styles.healthBadgeText}>

@@ -1,98 +1,63 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Platform } from 'react-native';
+
+// Photos are sent to the server as base64 text, so we shrink them first:
+// 0.7 quality and a square crop keep the request small enough to upload
+// quickly while staying clear enough for the AI to identify the plant.
+const PHOTO_OPTIONS = {
+  allowsEditing: true,
+  aspect: [1, 1],
+  quality: 0.7,
+  base64: true,
+};
 
 /**
- * Request camera permission.
- * Returns true if granted.
+ * Turn ImagePicker's result into the shape our screens expect,
+ * or null if the user backed out.
  */
-export async function requestCameraPermission() {
-  if (Platform.OS === 'web') return false;
-
-  const { granted } = await ImagePicker.requestCameraPermissionsAsync();
-  return granted;
-}
-
-/**
- * Request media library (gallery) permission.
- * Returns true if granted.
- */
-export async function requestGalleryPermission() {
-  if (Platform.OS === 'web') return true;
-
-  const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  return status === 'granted';
-}
-
-/**
- * Pick an image from the device gallery.
- * Returns the image with base64 data, or null if cancelled.
- */
-export async function pickFromGallery() {
-  const hasPermission = await requestGalleryPermission();
-  if (!hasPermission) {
-    throw new Error('Gallery permission denied. Please enable it in Settings.');
-  }
-
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ImagePicker.MediaTypeOptions.Images,
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 0.7, // 0.7 balances quality vs. upload size
-    base64: true
-  });
-
-  if (result.canceled || !result.assets || result.assets.length === 0) {
+function readResult(result) {
+  if (result.canceled || !result.assets?.length) {
     return null;
   }
 
-  const asset = result.assets[0];
-  if (!asset.base64) {
-    throw new Error('Failed to get image data.');
+  const photo = result.assets[0];
+  if (!photo.base64) {
+    throw new Error('Could not read the photo. Please try another one.');
   }
 
   return {
-    uri: asset.uri,
-    base64: asset.base64,
-    width: asset.width,
-    height: asset.height
+    uri: photo.uri,
+    base64: photo.base64,
+    width: photo.width,
+    height: photo.height,
   };
 }
 
 /**
- * Take a photo using the device camera via ImagePicker.
- * Let ImagePicker handle permission requests itself (more reliable than
- * pre-checking via expo-camera).
- * Returns the image with base64 data, or null if cancelled.
+ * Open the camera and take a photo.
+ * Returns the photo, or null if the user cancelled.
  */
 export async function takePhoto() {
-  // Request camera permission first (needed for ImagePicker camera on some platforms)
-  const perm = await ImagePicker.requestCameraPermissionsAsync();
-  if (!perm.granted) {
+  const permission = await ImagePicker.requestCameraPermissionsAsync();
+  if (!permission.granted) {
     throw new Error(
-      'Camera permission denied. Please enable camera access for this app in your phone Settings.'
+      'Camera access is off. Turn it on for this app in your phone Settings.'
     );
   }
 
-  const result = await ImagePicker.launchCameraAsync({
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 0.7,
-    base64: true
-  });
+  return readResult(await ImagePicker.launchCameraAsync(PHOTO_OPTIONS));
+}
 
-  if (result.canceled || !result.assets || result.assets.length === 0) {
-    return null;
+/**
+ * Open the photo gallery and pick an existing photo.
+ * Returns the photo, or null if the user cancelled.
+ */
+export async function pickFromGallery() {
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error(
+      'Photo access is off. Turn it on for this app in your phone Settings.'
+    );
   }
 
-  const asset = result.assets[0];
-  if (!asset.base64) {
-    throw new Error('Failed to get image data from camera.');
-  }
-
-  return {
-    uri: asset.uri,
-    base64: asset.base64,
-    width: asset.width,
-    height: asset.height
-  };
+  return readResult(await ImagePicker.launchImageLibraryAsync(PHOTO_OPTIONS));
 }

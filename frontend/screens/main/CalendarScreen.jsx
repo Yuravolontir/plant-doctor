@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, getErrorMessage } from '@/services/api';
+import { formatRelativeDate } from '@/utils/plantHelpers';
 
 
 export default function CalendarScreen({ navigation }) {
@@ -94,25 +95,6 @@ export default function CalendarScreen({ navigation }) {
     setSelectedDate(day.dateString);
   };
 
-  const formatDateLabel = (dateStr) => {
-    const date = new Date(dateStr);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    date.setHours(0, 0, 0, 0);
-
-    const diffDays = Math.round((date.getTime() - today.getTime()) / 86400000);
-
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Tomorrow';
-    if (diffDays === -1) return 'Yesterday';
-
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
-
   const selectedPlants = getPlantsForDate(selectedDate);
 
   if (loading) {
@@ -177,7 +159,7 @@ export default function CalendarScreen({ navigation }) {
       {/* Selected date plants */}
       <View style={[styles.dateSection, { backgroundColor: colors.surface }]}>
         <Text style={[styles.dateSectionTitle, { color: colors.text }]}>
-          {formatDateLabel(selectedDate)}
+          {formatRelativeDate(selectedDate)}
         </Text>
 
         {selectedPlants.length === 0 ?

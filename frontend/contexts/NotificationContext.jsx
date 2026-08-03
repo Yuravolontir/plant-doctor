@@ -1,30 +1,28 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { navigate } from '@/services/navigation';
 import {
   registerPushTokenWithBackend,
   setupNotificationListeners,
-  scheduleWateringReminder,
-  cancelScheduledNotification,
-  getScheduledNotifications,
 } from '@/services/notificationService';
 
-const NotificationContext = createContext(undefined);
-
+/**
+ * Connects notifications to the rest of the app:
+ * registers this device with the server after login, and opens the right
+ * plant when the user taps a reminder.
+ */
 export function NotificationProvider({ children }) {
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
+    // Nothing to do until the user is logged in.
     if (!isAuthenticated) return;
 
-    // Register push token when user logs in
     registerPushTokenWithBackend();
 
-    // Set up listeners for notification taps
-    const cleanup = setupNotificationListeners(
+    const stopListening = setupNotificationListeners(
       undefined,
       (response) => {
-        // Open the plant this reminder is about
         const plantId = response.notification.request.content.data?.plantId;
         if (plantId) {
           navigate('PlantDetail', { plantId });
@@ -32,40 +30,9 @@ export function NotificationProvider({ children }) {
       }
     );
 
-    return cleanup;
+    // Runs when the user logs out, so we don't listen twice after re-login.
+    return stopListening;
   }, [isAuthenticated]);
 
-  const scheduleReminder = async (
-  plantId,
-  plantName,
-  wateringDate,
-  species) =>
-  {
-    return scheduleWateringReminder({ plantId, plantName, wateringDate, species });
-  };
-
-  const cancelReminder = async (identifier) => {
-    return cancelScheduledNotification(identifier);
-  };
-
-  const getScheduled = async () => {
-    const notifications = await getScheduledNotifications();
-    return notifications.length;
-  };
-
-  return (
-    <NotificationContext.Provider
-      value={{ scheduleReminder, cancelReminder, getScheduled }}>
-      
-      {children}
-    </NotificationContext.Provider>);
-
-}
-
-export function useNotifications() {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error('useNotifications must be used within NotificationProvider');
-  }
-  return context;
+  return children;
 }

@@ -17,6 +17,7 @@ import { Typography, Spacing } from '@/constants/colors';
 import { notificationsApi, plantsApi, getErrorMessage } from '@/services/api';
 
 import { getScheduledNotifications } from '@/services/notificationService';
+import { formatRelativeDate } from '@/utils/plantHelpers';
 
 export default function RemindersScreen({ navigation }) {
   const { colors } = useTheme();
@@ -107,25 +108,6 @@ export default function RemindersScreen({ navigation }) {
     }
   };
 
-  const formatDate = (dateStr) => {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = date.getTime() - now.getTime();
-    const diffDays = Math.ceil(diffMs / 86400000);
-
-    if (diffDays < 0) return `Overdue by ${Math.abs(diffDays)} day${Math.abs(diffDays) === 1 ? '' : 's'}`;
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Tomorrow';
-    if (diffDays < 7) return `In ${diffDays} days`;
-
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit'
-    });
-  };
-
   const renderReminder = ({ item }) =>
   <View style={[styles.reminderCard, { backgroundColor: colors.surface }]}>
       {item.PlantPhotoUrl ?
@@ -151,7 +133,7 @@ export default function RemindersScreen({ navigation }) {
           {item.PlantName || 'Unknown Plant'}
         </Text>
         <Text style={[styles.reminderDate, { color: colors.textSecondary }]}>
-          {formatDate(item.ScheduledDate)}
+          {formatRelativeDate(item.ScheduledDate)}
         </Text>
       </View>
 
