@@ -10,8 +10,8 @@ Notifications.setNotificationHandler({
     shouldPlaySound: true,
     shouldSetBadge: false,
     shouldShowBanner: true,
-    shouldShowList: true
-  })
+    shouldShowList: true,
+  }),
 });
 
 /**
@@ -37,7 +37,7 @@ export async function requestNotificationPermissions() {
       name: 'Watering Reminders',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#4CAF50'
+      lightColor: '#4CAF50',
     });
   }
 
@@ -93,9 +93,7 @@ export async function registerPushTokenWithBackend() {
  * Schedule a local watering reminder notification.
  * Returns the notification identifier, or null on failure.
  */
-export async function scheduleWateringReminder(
-options)
-{
+export async function scheduleWateringReminder(options) {
   const { plantId, plantName, wateringDate, species } = options;
 
   try {
@@ -110,13 +108,13 @@ options)
         title: '🌱 Time to water your plant!',
         body: `${plantName}${species ? ` (${species})` : ''} needs watering today.`,
         data: { plantId, type: 'watering_reminder' },
-        sound: 'default'
+        sound: 'default',
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: wateringDate,
-        channelId: 'watering-reminders'
-      }
+        channelId: 'watering-reminders',
+      },
     });
 
     return identifier;
@@ -148,8 +146,8 @@ export function setupNotificationListeners(onReceived, onTapped) {
   );
 
   const tappedSubscription =
-    Notifications.addNotificationResponseReceivedListener(
-      (response) => onTapped?.(response)
+    Notifications.addNotificationResponseReceivedListener((response) =>
+      onTapped?.(response)
     );
 
   // Call this to stop listening (used when the user logs out).

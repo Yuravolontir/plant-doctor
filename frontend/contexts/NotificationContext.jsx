@@ -20,15 +20,12 @@ export function NotificationProvider({ children }) {
 
     registerPushTokenWithBackend();
 
-    const stopListening = setupNotificationListeners(
-      undefined,
-      (response) => {
-        const plantId = response.notification.request.content.data?.plantId;
-        if (plantId) {
-          navigate('PlantDetail', { plantId });
-        }
+    const stopListening = setupNotificationListeners(undefined, (response) => {
+      const plantId = response.notification.request.content.data?.plantId;
+      if (plantId) {
+        navigate('PlantDetail', { plantId });
       }
-    );
+    });
 
     // Runs when the user logs out, so we don't listen twice after re-login.
     return stopListening;

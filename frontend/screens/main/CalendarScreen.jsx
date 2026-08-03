@@ -10,13 +10,11 @@ import {
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 
-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, getErrorMessage } from '@/services/api';
 import { formatRelativeDate } from '@/utils/plantHelpers';
-
 
 export default function CalendarScreen({ navigation }) {
   const { colors } = useTheme();
@@ -51,7 +49,9 @@ export default function CalendarScreen({ navigation }) {
     plants.forEach((plant) => {
       if (!plant.NextWateringDate) return;
 
-      const dateStr = new Date(plant.NextWateringDate).toISOString().split('T')[0];
+      const dateStr = new Date(plant.NextWateringDate)
+        .toISOString()
+        .split('T')[0];
       const existing = marked[dateStr];
 
       const count = (existing?.markedDotCount || 0) + 1;
@@ -61,18 +61,21 @@ export default function CalendarScreen({ navigation }) {
         selected: dateStr === selectedDate,
         selectedColor: colors.primary,
         dots: [
-        {
-          key: `watering-${plant.Id}`,
-          color: isOverdue ? colors.error : colors.primary
-        }],
+          {
+            key: `watering-${plant.Id}`,
+            color: isOverdue ? colors.error : colors.primary,
+          },
+        ],
 
         markedDotCount: count,
         customStyles: {
           container: {
-            backgroundColor: isOverdue ? `${colors.error}30` : `${colors.primary}30`,
-            borderRadius: 6
-          }
-        }
+            backgroundColor: isOverdue
+              ? `${colors.error}30`
+              : `${colors.primary}30`,
+            borderRadius: 6,
+          },
+        },
       };
     });
 
@@ -84,7 +87,9 @@ export default function CalendarScreen({ navigation }) {
     (dateStr) => {
       return plants.filter((plant) => {
         if (!plant.NextWateringDate) return false;
-        const plantDate = new Date(plant.NextWateringDate).toISOString().split('T')[0];
+        const plantDate = new Date(plant.NextWateringDate)
+          .toISOString()
+          .split('T')[0];
         return plantDate === dateStr;
       });
     },
@@ -99,21 +104,39 @@ export default function CalendarScreen({ navigation }) {
 
   if (loading) {
     return (
-      <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Math.max(insets.top || 0, 64) }]}>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.background,
+            paddingTop: Math.max(insets.top || 0, 64),
+          },
+        ]}
+      >
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
             Loading calendar...
           </Text>
         </View>
-      </View>);
-
+      </View>
+    );
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Math.max(insets.top || 0, 64) }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+          paddingTop: Math.max(insets.top || 0, 64),
+        },
+      ]}
+    >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>Watering Calendar</Text>
+        <Text style={[styles.title, { color: colors.text }]}>
+          Watering Calendar
+        </Text>
       </View>
 
       <Calendar
@@ -135,15 +158,17 @@ export default function CalendarScreen({ navigation }) {
           textDayHeaderFontFamily: 'System',
           textDayFontSize: 16,
           textMonthFontSize: 18,
-          textDayHeaderFontSize: 13
+          textDayHeaderFontSize: 13,
         }}
-        style={styles.calendar} />
-      
+        style={styles.calendar}
+      />
 
       {/* Legend */}
       <View style={styles.legendRow}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
+          <View
+            style={[styles.legendDot, { backgroundColor: colors.primary }]}
+          />
           <Text style={[styles.legendText, { color: colors.textSecondary }]}>
             Scheduled
           </Text>
@@ -162,135 +187,152 @@ export default function CalendarScreen({ navigation }) {
           {formatRelativeDate(selectedDate)}
         </Text>
 
-        {selectedPlants.length === 0 ?
-        <View style={styles.emptyDateState}>
+        {selectedPlants.length === 0 ? (
+          <View style={styles.emptyDateState}>
             <Text style={styles.emptyDateEmoji}>🌿</Text>
-            <Text style={[styles.emptyDateText, { color: colors.textSecondary }]}>
+            <Text
+              style={[styles.emptyDateText, { color: colors.textSecondary }]}
+            >
               No plants need watering this day
             </Text>
-          </View> :
-
-        <FlatList
-          data={selectedPlants}
-          keyExtractor={(item) => item.Id.toString()}
-          renderItem={({ item }) =>
-          <TouchableOpacity
-            style={[
-            styles.plantRow,
-            { borderBottomColor: colors.border }]
-            }
-            onPress={() =>
-            navigation.navigate('PlantDetail', { plantId: item.Id })
-            }>
-            
-                {item.PhotoUrl ?
-            <Image source={{ uri: item.PhotoUrl }} style={styles.plantThumb} /> :
-
-            <View style={[styles.plantThumbPlaceholder, { backgroundColor: colors.border }]}>
+          </View>
+        ) : (
+          <FlatList
+            data={selectedPlants}
+            keyExtractor={(item) => item.Id.toString()}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[styles.plantRow, { borderBottomColor: colors.border }]}
+                onPress={() =>
+                  navigation.navigate('PlantDetail', { plantId: item.Id })
+                }
+              >
+                {item.PhotoUrl ? (
+                  <Image
+                    source={{ uri: item.PhotoUrl }}
+                    style={styles.plantThumb}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.plantThumbPlaceholder,
+                      { backgroundColor: colors.border },
+                    ]}
+                  >
                     <Text style={styles.plantThumbEmoji}>🌱</Text>
                   </View>
-            }
+                )}
                 <View style={styles.plantInfo}>
-                  <Text style={[styles.plantRowName, { color: colors.text }]} numberOfLines={1}>
+                  <Text
+                    style={[styles.plantRowName, { color: colors.text }]}
+                    numberOfLines={1}
+                  >
                     {item.Name}
                   </Text>
-                  {item.Species &&
-              <Text style={[styles.plantRowSpecies, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {item.Species && (
+                    <Text
+                      style={[
+                        styles.plantRowSpecies,
+                        { color: colors.textSecondary },
+                      ]}
+                      numberOfLines={1}
+                    >
                       {item.Species}
                     </Text>
-              }
+                  )}
                 </View>
                 <Text style={[styles.waterBadge, { color: colors.primary }]}>
-                  💧 {item.DaysUntilWatering < 0 ?
-              `Overdue ${Math.abs(item.DaysUntilWatering)}d` :
-              'Today'}
+                  💧{' '}
+                  {item.DaysUntilWatering < 0
+                    ? `Overdue ${Math.abs(item.DaysUntilWatering)}d`
+                    : 'Today'}
                 </Text>
               </TouchableOpacity>
-          }
-          scrollEnabled={false} />
-
-        }
+            )}
+            scrollEnabled={false}
+          />
+        )}
       </View>
-    </View>);
-
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1
+    flex: 1,
   },
   header: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md
+    paddingVertical: Spacing.md,
   },
   title: {
-    ...Typography.headlineMedium
+    ...Typography.headlineMedium,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   loadingText: {
     ...Typography.bodyLarge,
-    marginTop: Spacing.md
+    marginTop: Spacing.md,
   },
   calendar: {
     marginHorizontal: Spacing.md,
     borderRadius: 12,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   legendRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: Spacing.lg,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs
+    gap: Spacing.xs,
   },
   legendDot: {
     width: 8,
     height: 8,
-    borderRadius: 4
+    borderRadius: 4,
   },
   legendText: {
-    ...Typography.bodyMedium
+    ...Typography.bodyMedium,
   },
   dateSection: {
     flex: 1,
     marginHorizontal: Spacing.md,
     borderRadius: 12,
-    padding: Spacing.lg
+    padding: Spacing.lg,
   },
   dateSectionTitle: {
     ...Typography.titleLarge,
-    marginBottom: Spacing.md
+    marginBottom: Spacing.md,
   },
   emptyDateState: {
     alignItems: 'center',
-    paddingVertical: Spacing.xl
+    paddingVertical: Spacing.xl,
   },
   emptyDateEmoji: {
     fontSize: 48,
-    marginBottom: Spacing.sm
+    marginBottom: Spacing.sm,
   },
   emptyDateText: {
-    ...Typography.bodyLarge
+    ...Typography.bodyLarge,
   },
   plantRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: Spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   plantThumb: {
     width: 48,
     height: 48,
     borderRadius: 8,
-    marginRight: Spacing.md
+    marginRight: Spacing.md,
   },
   plantThumbPlaceholder: {
     width: 48,
@@ -298,23 +340,23 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: Spacing.md,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   plantThumbEmoji: {
-    fontSize: 24
+    fontSize: 24,
   },
   plantInfo: {
-    flex: 1
+    flex: 1,
   },
   plantRowName: {
     ...Typography.titleMedium,
-    marginBottom: 2
+    marginBottom: 2,
   },
   plantRowSpecies: {
-    ...Typography.bodyMedium
+    ...Typography.bodyMedium,
   },
   waterBadge: {
     ...Typography.bodyMedium,
-    fontWeight: '600'
-  }
+    fontWeight: '600',
+  },
 });

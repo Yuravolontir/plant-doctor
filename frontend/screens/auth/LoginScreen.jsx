@@ -102,7 +102,9 @@ export default function LoginScreen({ navigation }) {
             Don't have an account?
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-            <Text style={[styles.link, { color: colors.primary }]}>Register</Text>
+            <Text style={[styles.link, { color: colors.primary }]}>
+              Register
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

@@ -136,7 +136,10 @@ export default function MyPlantsScreen({ navigation }) {
 
             {item.NextWateringDate ? (
               <View
-                style={[styles.wateringBadge, { backgroundColor: watering.color }]}
+                style={[
+                  styles.wateringBadge,
+                  { backgroundColor: watering.color },
+                ]}
               >
                 <Text style={styles.wateringText}>{watering.label}</Text>
               </View>
