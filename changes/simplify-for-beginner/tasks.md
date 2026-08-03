@@ -52,28 +52,28 @@
 
 ### 2.1 Напоминание после полива
 
-- [ ] ⏳ `PlantDetailScreen.jsx` — `loadPlant` возвращает `plantRes.data`
-- [ ] ⏳ `PlantDetailScreen.jsx` — `handleMarkAsWatered` использует возвращённое
+- [x] ✅ `PlantDetailScreen.jsx` — `loadPlant` возвращает `plantRes.data`
+- [x] ✅ `PlantDetailScreen.jsx` — `handleMarkAsWatered` использует возвращённое
       значение вместо состояния `plant`
-- [ ] ⏳ Проверить на телефоне: нажать «Watered» → напоминание появляется в
-      списке на вкладке Reminders (счётчик «On Device» растёт)
+- [ ] ⏳ **Проверить на телефоне** (этап 6): нажать «Watered» → счётчик
+      «On Device» на вкладке Reminders растёт
 
 ### 2.2 Мутация состояния сортировкой
 
-- [ ] ⏳ `RemindersScreen.jsx` — `[...notifications].sort(...)`
-- [ ] ⏳ Вынести сортировку из JSX в переменную `sortedNotifications`
+- [x] ✅ `RemindersScreen.jsx` — `[...notifications].sort(...)`
+- [x] ✅ Вынести сортировку из JSX в переменную `sortedNotifications`
 
 ### 2.3 Две точки на одну дату в календаре
 
-- [ ] ⏳ `CalendarScreen.jsx` — накапливать `dots` вместо перезаписи
-- [ ] ⏳ Удалить `markedDotCount` и `customStyles` (мёртвый код)
-- [ ] ⏳ Проверить: два растения с поливом в один день дают две точки
+- [x] ✅ `CalendarScreen.jsx` — накапливать `dots` вместо перезаписи
+- [x] ✅ Удалить `markedDotCount` и `customStyles` (мёртвый код)
+- [ ] ⏳ **Проверить** (этап 6): два растения с поливом в один день → две точки
 
 ### 2.4 Подпись под графиком
 
-- [ ] ⏳ `WateringChart.jsx` — убрать «(dashed line shows target)»
+- [x] ✅ `WateringChart.jsx` — убрать «(dashed line shows target)»
 
-- [ ] ⏳ Сборка + коммит: `fix: four frontend bugs found during code review`
+- [x] ✅ Сборка `3.65 MB` + коммит `0a64436`
 
 ---
 

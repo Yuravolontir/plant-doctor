@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -42,8 +42,8 @@ export default function CalendarScreen({ navigation }) {
     }
   };
 
-  // Build marked dates from plant watering schedules
-  const buildMarkedDates = useCallback(() => {
+  // Which days to highlight in the calendar, and in which colour.
+  const buildMarkedDates = () => {
     const marked = {};
 
     plants.forEach((plant) => {
@@ -72,27 +72,20 @@ export default function CalendarScreen({ navigation }) {
     });
 
     return marked;
-  }, [plants, selectedDate, colors]);
-
-  // Get plants that need watering on the selected date
-  const getPlantsForDate = useCallback(
-    (dateStr) => {
-      return plants.filter((plant) => {
-        if (!plant.NextWateringDate) return false;
-        const plantDate = new Date(plant.NextWateringDate)
-          .toISOString()
-          .split('T')[0];
-        return plantDate === dateStr;
-      });
-    },
-    [plants]
-  );
+  };
 
   const handleDayPress = (day) => {
     setSelectedDate(day.dateString);
   };
 
-  const selectedPlants = getPlantsForDate(selectedDate);
+  // Plants due on the day the user tapped.
+  const selectedPlants = plants.filter((plant) => {
+    if (!plant.NextWateringDate) return false;
+    const plantDate = new Date(plant.NextWateringDate)
+      .toISOString()
+      .split('T')[0];
+    return plantDate === selectedDate;
+  });
 
   if (loading) {
     return (

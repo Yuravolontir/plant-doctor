@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -29,7 +29,7 @@ export default function PlantDetailScreen({ route, navigation }) {
   const [error, setError] = useState(null);
   const [watering, setWatering] = useState(false);
 
-  const loadPlant = useCallback(async () => {
+  const loadPlant = async () => {
     if (!plantId) {
       setError('Plant ID is missing');
       setLoading(false);
@@ -56,11 +56,12 @@ export default function PlantDetailScreen({ route, navigation }) {
     } finally {
       setLoading(false);
     }
-  }, [plantId, navigation]);
+  };
 
+  // Reload whenever we're pointed at a different plant.
   useEffect(() => {
     loadPlant();
-  }, [loadPlant]);
+  }, [plantId]);
 
   const onRefresh = async () => {
     setRefreshing(true);
