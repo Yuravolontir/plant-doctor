@@ -45,6 +45,11 @@ export default function PlantDetailScreen({ route, navigation }) {
       setPlant(plantRes.data);
       setWateringLogs(logsRes.data);
       navigation.setOptions({ title: plantRes.data.Name });
+
+      // Hand the fresh plant back to whoever called us. Reading `plant`
+      // right after this function returns would give the OLD value —
+      // setPlant only takes effect on the next render.
+      return plantRes.data;
     } catch (err) {
       console.error('Failed to load plant:', err);
       setError(getErrorMessage(err));
@@ -67,16 +72,17 @@ export default function PlantDetailScreen({ route, navigation }) {
     setWatering(true);
     try {
       await wateringApi.logWatering(plantId);
-      // Reload to update next watering date
-      await loadPlant();
 
-      // Schedule the next watering reminder locally
-      if (plant?.NextWateringDate) {
+      // Reload to get the new watering date, and use what comes back —
+      // not the `plant` state, which still holds the previous date here.
+      const updated = await loadPlant();
+
+      if (updated?.NextWateringDate) {
         await scheduleWateringReminder({
-          plantId: plant.Id,
-          plantName: plant.Name,
-          wateringDate: new Date(plant.NextWateringDate),
-          species: plant.Species || undefined,
+          plantId: updated.Id,
+          plantName: updated.Name,
+          wateringDate: new Date(updated.NextWateringDate),
+          species: updated.Species || undefined,
         });
       }
 

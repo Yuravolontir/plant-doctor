@@ -29,13 +29,19 @@
 
 Ничего, кроме пробелов и переносов.
 
-- [ ] ⏳ Поставить Prettier: `npm i -D prettier`
-- [ ] ⏳ Создать `frontend/.prettierrc` (настройки — в design.md §1)
-- [ ] ⏳ Прогнать: `npx prettier --write "**/*.{js,jsx,json}" --ignore-path .gitignore`
-- [ ] ⏳ Глазами просмотреть diff в одном крупном файле (`AddPlantScreen.jsx`) —
-      убедиться, что менялись только отступы
-- [ ] ⏳ Сборка: число модулей совпадает с этапом 0
-- [ ] ⏳ **Отдельный коммит**: `style: format frontend with prettier`
+- [x] ✅ ~~Поставить Prettier: `npm i -D prettier`~~ → падает с `EACCES` на
+      `node_modules/typescript` (OneDrive держит папку). Гоняем через `npx`,
+      в `package.json` не добавляли
+- [x] ✅ Создать `frontend/.prettierrc` (настройки — в design.md §1)
+- [x] ✅ Прогнать по исходникам (без `node_modules`/`dist`)
+- [x] ✅ Глазами просмотреть diff в `AddPlantScreen.jsx` — только перенос `>`,
+      скобки вокруг `{error && (...)}`, починка `);`
+- [x] ✅ Сборка: `3.65 MB`, совпадает с эталоном
+- [x] ✅ **Отдельный коммит**: `bdbc0dd`
+
+> Файлы, вычищенные ранее вручную (`api.js`, `plantHelpers.js`,
+> `RegisterScreen`, `SplashScreen`, `Navigation`, `AuthContext`), Prettier
+> вернул **без изменений** — подтверждение, что конфиг совпал с нашим стилем.
 
 Затрагивает: практически все `.jsx` и `.js` фронтенда (~2350 строк реально
 меняются).

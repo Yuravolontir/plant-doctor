@@ -113,6 +113,13 @@ export default function RemindersScreen({ navigation }) {
     }
   };
 
+  // Pending reminders first, each group by date. Sorting a copy — .sort()
+  // reorders the array in place, and `notifications` comes from useState.
+  const sortedNotifications = [...notifications].sort((a, b) => {
+    if (a.IsSent !== b.IsSent) return a.IsSent ? 1 : -1;
+    return new Date(a.ScheduledDate) - new Date(b.ScheduledDate);
+  });
+
   const renderReminder = ({ item }) => (
     <View style={[styles.reminderCard, { backgroundColor: colors.surface }]}>
       {item.PlantPhotoUrl ? (
@@ -255,14 +262,7 @@ export default function RemindersScreen({ navigation }) {
       )}
 
       <FlatList
-        data={notifications.sort((a, b) => {
-          // Unscheduled first, then by date
-          if (a.IsSent !== b.IsSent) return a.IsSent ? 1 : -1;
-          return (
-            new Date(a.ScheduledDate).getTime() -
-            new Date(b.ScheduledDate).getTime()
-          );
-        })}
+        data={sortedNotifications}
         renderItem={renderReminder}
         keyExtractor={(item) => item.Id.toString()}
         contentContainerStyle={

@@ -149,9 +149,8 @@ export function WateringChart({ logs, wateringFrequency }) {
         style={styles.chart}
       />
 
-      {/* Reference line note */}
       <Text style={[styles.referenceText, { color: colors.textSecondary }]}>
-        Ideal: every {wateringFrequency} days (dashed line shows target)
+        Ideal: every {wateringFrequency} days
       </Text>
     </View>
   );

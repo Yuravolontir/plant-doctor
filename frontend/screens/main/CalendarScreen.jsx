@@ -52,30 +52,22 @@ export default function CalendarScreen({ navigation }) {
       const dateStr = new Date(plant.NextWateringDate)
         .toISOString()
         .split('T')[0];
-      const existing = marked[dateStr];
-
-      const count = (existing?.markedDotCount || 0) + 1;
       const isOverdue = plant.DaysUntilWatering < 0;
+
+      // Another plant may already have marked this day — add a dot to the
+      // ones that are there instead of replacing them.
+      const dotsSoFar = marked[dateStr]?.dots || [];
 
       marked[dateStr] = {
         selected: dateStr === selectedDate,
         selectedColor: colors.primary,
         dots: [
+          ...dotsSoFar,
           {
-            key: `watering-${plant.Id}`,
+            key: `plant-${plant.Id}`,
             color: isOverdue ? colors.error : colors.primary,
           },
         ],
-
-        markedDotCount: count,
-        customStyles: {
-          container: {
-            backgroundColor: isOverdue
-              ? `${colors.error}30`
-              : `${colors.primary}30`,
-            borderRadius: 6,
-          },
-        },
       };
     });
 
