@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,34 +14,30 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
-import {
-  notificationsApi,
-  plantsApi,
-  getErrorMessage,
-} from '@/services/api';
-import { NotificationDto, PlantSummaryDto } from '@/types/api';
+import { notificationsApi, plantsApi, getErrorMessage } from '@/services/api';
+
 import { getScheduledNotifications } from '@/services/notificationService';
 
-export default function RemindersScreen({ navigation }: any) {
+export default function RemindersScreen({ navigation }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const [notifications, setNotifications] = useState<NotificationDto[]>([]);
+  const [notifications, setNotifications] = useState([]);
   const [localCount, setLocalCount] = useState(0);
-  const [plants, setPlants] = useState<PlantSummaryDto[]>([]);
+  const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [selectedPlant, setSelectedPlant] = useState<PlantSummaryDto | null>(null);
+  const [selectedPlant, setSelectedPlant] = useState(null);
 
   const loadData = async () => {
     try {
       setError(null);
       const [notifRes, plantsRes, local] = await Promise.all([
-        notificationsApi.getAll(),
-        plantsApi.getAll(),
-        getScheduledNotifications(),
-      ]);
+      notificationsApi.getAll(),
+      plantsApi.getAll(),
+      getScheduledNotifications()]
+      );
       setNotifications(notifRes.data);
       setPlants(plantsRes.data);
       setLocalCount(local.length);
@@ -62,25 +58,25 @@ export default function RemindersScreen({ navigation }: any) {
     setRefreshing(false);
   };
 
-  const handleDelete = (notification: NotificationDto) => {
+  const handleDelete = (notification) => {
     Alert.alert(
       'Delete Reminder',
       `Delete the "${notification.Type}" reminder for ${notification.PlantName}?`,
       [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await notificationsApi.delete(notification.Id);
-              setNotifications((prev) => prev.filter((n) => n.Id !== notification.Id));
-            } catch (err) {
-              Alert.alert('Error', getErrorMessage(err));
-            }
-          },
-        },
-      ]
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await notificationsApi.delete(notification.Id);
+            setNotifications((prev) => prev.filter((n) => n.Id !== notification.Id));
+          } catch (err) {
+            Alert.alert('Error', getErrorMessage(err));
+          }
+        }
+      }]
+
     );
   };
 
@@ -91,9 +87,9 @@ export default function RemindersScreen({ navigation }: any) {
     }
 
     // Schedule for the plant's next watering date + 9 AM
-    const wateringDate = selectedPlant.NextWateringDate
-      ? new Date(selectedPlant.NextWateringDate)
-      : new Date(Date.now() + 7 * 86400000);
+    const wateringDate = selectedPlant.NextWateringDate ?
+    new Date(selectedPlant.NextWateringDate) :
+    new Date(Date.now() + 7 * 86400000);
     wateringDate.setHours(9, 0, 0, 0);
 
     try {
@@ -111,7 +107,7 @@ export default function RemindersScreen({ navigation }: any) {
     }
   };
 
-  const formatDate = (dateStr: string) => {
+  const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     const now = new Date();
     const diffMs = date.getTime() - now.getTime();
@@ -126,30 +122,30 @@ export default function RemindersScreen({ navigation }: any) {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   };
 
-  const renderReminder = ({ item }: { item: NotificationDto }) => (
-    <View style={[styles.reminderCard, { backgroundColor: colors.surface }]}>
-      {item.PlantPhotoUrl ? (
-        <Image source={{ uri: item.PlantPhotoUrl }} style={styles.reminderThumb} />
-      ) : (
-        <View style={[styles.reminderThumbPlaceholder, { backgroundColor: colors.border }]}>
+  const renderReminder = ({ item }) =>
+  <View style={[styles.reminderCard, { backgroundColor: colors.surface }]}>
+      {item.PlantPhotoUrl ?
+    <Image source={{ uri: item.PlantPhotoUrl }} style={styles.reminderThumb} /> :
+
+    <View style={[styles.reminderThumbPlaceholder, { backgroundColor: colors.border }]}>
           <Text style={styles.reminderThumbEmoji}>🌱</Text>
         </View>
-      )}
+    }
 
       <View style={styles.reminderInfo}>
         <View style={styles.reminderTypeRow}>
           <Text style={[styles.reminderType, { color: colors.primary }]}>
             {item.Type === 'Watering' ? '💧 Watering' : '🩺 Health Check'}
           </Text>
-          {item.IsSent && (
-            <View style={[styles.sentBadge, { backgroundColor: colors.success }]}>
+          {item.IsSent &&
+        <View style={[styles.sentBadge, { backgroundColor: colors.success }]}>
               <Text style={styles.sentBadgeText}>Sent</Text>
             </View>
-          )}
+        }
         </View>
         <Text style={[styles.reminderPlantName, { color: colors.text }]} numberOfLines={1}>
           {item.PlantName || 'Unknown Plant'}
@@ -159,16 +155,16 @@ export default function RemindersScreen({ navigation }: any) {
         </Text>
       </View>
 
-      {!item.IsSent && (
-        <TouchableOpacity
-          style={[styles.deleteButton, { borderColor: colors.error }]}
-          onPress={() => handleDelete(item)}
-        >
+      {!item.IsSent &&
+    <TouchableOpacity
+      style={[styles.deleteButton, { borderColor: colors.error }]}
+      onPress={() => handleDelete(item)}>
+      
           <Text style={[styles.deleteButtonText, { color: colors.error }]}>Delete</Text>
         </TouchableOpacity>
-      )}
-    </View>
-  );
+    }
+    </View>;
+
 
   if (loading) {
     return (
@@ -179,8 +175,8 @@ export default function RemindersScreen({ navigation }: any) {
             Loading reminders...
           </Text>
         </View>
-      </View>
-    );
+      </View>);
+
   }
 
   return (
@@ -189,8 +185,8 @@ export default function RemindersScreen({ navigation }: any) {
         <Text style={[styles.title, { color: colors.text }]}>Reminders</Text>
         <TouchableOpacity
           style={[styles.addButton, { backgroundColor: colors.primary }]}
-          onPress={() => setShowAddModal(true)}
-        >
+          onPress={() => setShowAddModal(true)}>
+          
           <Text style={styles.addButtonText}>+ Add</Text>
         </TouchableOpacity>
       </View>
@@ -219,14 +215,14 @@ export default function RemindersScreen({ navigation }: any) {
         </View>
       </View>
 
-      {error && (
-        <View style={[styles.errorBox, { backgroundColor: `${colors.error}15` }]}>
+      {error &&
+      <View style={[styles.errorBox, { backgroundColor: `${colors.error}15` }]}>
           <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
           <TouchableOpacity onPress={loadData}>
             <Text style={[styles.retryText, { color: colors.primary }]}>Retry</Text>
           </TouchableOpacity>
         </View>
-      )}
+      }
 
       <FlatList
         data={notifications.sort((a, b) => {
@@ -237,10 +233,10 @@ export default function RemindersScreen({ navigation }: any) {
         renderItem={renderReminder}
         keyExtractor={(item) => item.Id.toString()}
         contentContainerStyle={
-          notifications.length === 0 ? styles.emptyList : styles.listContent
+        notifications.length === 0 ? styles.emptyList : styles.listContent
         }
         ListEmptyComponent={
-          <View style={styles.emptyState}>
+        <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>🔔</Text>
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No reminders yet</Text>
             <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
@@ -249,21 +245,21 @@ export default function RemindersScreen({ navigation }: any) {
           </View>
         }
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-          />
-        }
-      />
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={colors.primary} />
+
+        } />
+      
 
       {/* Add Reminder Modal */}
       <Modal
         visible={showAddModal}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setShowAddModal(false)}
-      >
+        onRequestClose={() => setShowAddModal(false)}>
+        
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
             <Text style={[styles.modalTitle, { color: colors.text }]}>New Reminder</Text>
@@ -274,43 +270,43 @@ export default function RemindersScreen({ navigation }: any) {
             <FlatList
               data={plants}
               keyExtractor={(item) => item.Id.toString()}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={[
-                    styles.plantOption,
-                    {
-                      backgroundColor:
-                        selectedPlant?.Id === item.Id
-                          ? `${colors.primary}20`
-                          : colors.background,
-                      borderColor:
-                        selectedPlant?.Id === item.Id ? colors.primary : colors.border,
-                    },
-                  ]}
-                  onPress={() => setSelectedPlant(item)}
-                >
-                  {item.PhotoUrl ? (
-                    <Image source={{ uri: item.PhotoUrl }} style={styles.plantOptionThumb} />
-                  ) : (
-                    <View style={[styles.plantOptionThumb, { backgroundColor: colors.border }]} />
-                  )}
+              renderItem={({ item }) =>
+              <TouchableOpacity
+                style={[
+                styles.plantOption,
+                {
+                  backgroundColor:
+                  selectedPlant?.Id === item.Id ?
+                  `${colors.primary}20` :
+                  colors.background,
+                  borderColor:
+                  selectedPlant?.Id === item.Id ? colors.primary : colors.border
+                }]
+                }
+                onPress={() => setSelectedPlant(item)}>
+                
+                  {item.PhotoUrl ?
+                <Image source={{ uri: item.PhotoUrl }} style={styles.plantOptionThumb} /> :
+
+                <View style={[styles.plantOptionThumb, { backgroundColor: colors.border }]} />
+                }
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.plantOptionName, { color: colors.text }]} numberOfLines={1}>
                       {item.Name}
                     </Text>
-                    {item.Species && (
-                      <Text style={[styles.plantOptionSpecies, { color: colors.textSecondary }]} numberOfLines={1}>
+                    {item.Species &&
+                  <Text style={[styles.plantOptionSpecies, { color: colors.textSecondary }]} numberOfLines={1}>
                         {item.Species}
                       </Text>
-                    )}
+                  }
                   </View>
-                  {selectedPlant?.Id === item.Id && (
-                    <Text style={{ color: colors.primary, fontSize: 20 }}>✓</Text>
-                  )}
+                  {selectedPlant?.Id === item.Id &&
+                <Text style={{ color: colors.primary, fontSize: 20 }}>✓</Text>
+                }
                 </TouchableOpacity>
-              )}
-              style={styles.plantOptionsList}
-            />
+              }
+              style={styles.plantOptionsList} />
+            
 
             <View style={styles.modalButtons}>
               <TouchableOpacity
@@ -318,22 +314,22 @@ export default function RemindersScreen({ navigation }: any) {
                 onPress={() => {
                   setShowAddModal(false);
                   setSelectedPlant(null);
-                }}
-              >
+                }}>
+                
                 <Text style={[styles.modalButtonText, { color: colors.text }]}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modalButton, { backgroundColor: colors.primary }]}
-                onPress={handleAddReminder}
-              >
+                onPress={handleAddReminder}>
+                
                 <Text style={styles.modalButtonTextWhite}>Set Reminder</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
       </Modal>
-    </View>
-  );
+    </View>);
+
 }
 
 const styles = StyleSheet.create({
@@ -343,18 +339,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.md
   },
   title: { ...Typography.headlineMedium },
   addButton: {
     borderRadius: 20,
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.sm
   },
   addButtonText: {
     ...Typography.labelLarge,
     color: '#fff',
-    fontWeight: 'bold',
+    fontWeight: 'bold'
   },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { ...Typography.bodyLarge, marginTop: Spacing.md },
@@ -363,7 +359,7 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.lg,
     marginBottom: Spacing.md,
     borderRadius: 12,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.md
   },
   statItem: { flex: 1, alignItems: 'center' },
   statValue: { ...Typography.headlineMedium, fontWeight: 'bold' },
@@ -379,7 +375,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 12,
     padding: Spacing.md,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm
   },
   reminderThumb: { width: 48, height: 48, borderRadius: 8, marginRight: Spacing.md },
   reminderThumbPlaceholder: {
@@ -388,7 +384,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: Spacing.md,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'center'
   },
   reminderThumbEmoji: { fontSize: 24 },
   reminderInfo: { flex: 1 },
@@ -402,7 +398,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
-    borderWidth: 1,
+    borderWidth: 1
   },
   deleteButtonText: { ...Typography.labelLarge, fontWeight: '600' },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.xl },
@@ -413,13 +409,13 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0,0,0,0.5)'
   },
   modalContent: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: Spacing.xl,
-    maxHeight: '80%',
+    maxHeight: '80%'
   },
   modalTitle: { ...Typography.headlineMedium, marginBottom: Spacing.xs },
   modalSubtitle: { ...Typography.bodyLarge, marginBottom: Spacing.lg },
@@ -430,7 +426,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: Spacing.sm,
     marginBottom: Spacing.xs,
-    borderWidth: 1,
+    borderWidth: 1
   },
   plantOptionThumb: { width: 40, height: 40, borderRadius: 8, marginRight: Spacing.md },
   plantOptionName: { ...Typography.titleMedium },
@@ -439,5 +435,5 @@ const styles = StyleSheet.create({
   modalButton: { flex: 1, borderRadius: 8, padding: Spacing.md, alignItems: 'center', borderWidth: 1, borderColor: 'transparent' },
   modalButtonText: { ...Typography.titleMedium, fontWeight: '600' },
   modalButtonTextWhite: { ...Typography.titleMedium, fontWeight: 'bold', color: '#fff' },
-  cancelButton: {},
+  cancelButton: {}
 });

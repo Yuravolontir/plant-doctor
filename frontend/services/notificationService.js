@@ -10,15 +10,15 @@ Notifications.setNotificationHandler({
     shouldPlaySound: true,
     shouldSetBadge: false,
     shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+    shouldShowList: true
+  })
 });
 
 /**
  * Request notification permissions.
  * Returns true if granted.
  */
-export async function requestNotificationPermissions(): Promise<boolean> {
+export async function requestNotificationPermissions() {
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
 
@@ -37,7 +37,7 @@ export async function requestNotificationPermissions(): Promise<boolean> {
       name: 'Watering Reminders',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#4CAF50',
+      lightColor: '#4CAF50'
     });
   }
 
@@ -48,7 +48,7 @@ export async function requestNotificationPermissions(): Promise<boolean> {
  * Get the Expo push token for this device.
  * Returns null if permissions not granted or running on simulator.
  */
-export async function getExpoPushToken(): Promise<string | null> {
+export async function getExpoPushToken() {
   try {
     const hasPermission = await requestNotificationPermissions();
     if (!hasPermission) {
@@ -69,7 +69,7 @@ export async function getExpoPushToken(): Promise<string | null> {
     return token.data;
   } catch (error) {
     // Expected in Expo Go — local notifications still work.
-    console.info('Push token unavailable:', (error as Error).message);
+    console.info('Push token unavailable:', error.message);
     return null;
   }
 }
@@ -77,7 +77,7 @@ export async function getExpoPushToken(): Promise<string | null> {
 /**
  * Register the device's push token with the backend.
  */
-export async function registerPushTokenWithBackend(): Promise<void> {
+export async function registerPushTokenWithBackend() {
   const token = await getExpoPushToken();
   if (!token) return;
 
@@ -89,20 +89,13 @@ export async function registerPushTokenWithBackend(): Promise<void> {
   }
 }
 
-export interface ScheduleOptions {
-  plantId: number;
-  plantName: string;
-  wateringDate: Date;
-  species?: string;
-}
-
 /**
  * Schedule a local watering reminder notification.
  * Returns the notification identifier, or null on failure.
  */
 export async function scheduleWateringReminder(
-  options: ScheduleOptions
-): Promise<string | null> {
+options)
+{
   const { plantId, plantName, wateringDate, species } = options;
 
   try {
@@ -117,13 +110,13 @@ export async function scheduleWateringReminder(
         title: '🌱 Time to water your plant!',
         body: `${plantName}${species ? ` (${species})` : ''} needs watering today.`,
         data: { plantId, type: 'watering_reminder' },
-        sound: 'default',
+        sound: 'default'
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: wateringDate,
-        channelId: 'watering-reminders',
-      },
+        channelId: 'watering-reminders'
+      }
     });
 
     return identifier;
@@ -136,7 +129,7 @@ export async function scheduleWateringReminder(
 /**
  * Cancel a scheduled notification by identifier.
  */
-export async function cancelScheduledNotification(identifier: string): Promise<void> {
+export async function cancelScheduledNotification(identifier) {
   try {
     await Notifications.cancelScheduledNotificationAsync(identifier);
   } catch (error) {
@@ -147,7 +140,7 @@ export async function cancelScheduledNotification(identifier: string): Promise<v
 /**
  * Cancel all scheduled notifications.
  */
-export async function cancelAllScheduledNotifications(): Promise<void> {
+export async function cancelAllScheduledNotifications() {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
   } catch (error) {
@@ -158,9 +151,9 @@ export async function cancelAllScheduledNotifications(): Promise<void> {
 /**
  * Get all scheduled notifications.
  */
-export async function getScheduledNotifications(): Promise<
-  Notifications.NotificationRequest[]
-> {
+export async function getScheduledNotifications()
+
+{
   try {
     return await Notifications.getAllScheduledNotificationsAsync();
   } catch (error) {
@@ -174,9 +167,9 @@ export async function getScheduledNotifications(): Promise<
  * Returns an unsubscribe function.
  */
 export function setupNotificationListeners(
-  onNotificationReceived?: (notification: Notifications.Notification) => void,
-  onNotificationTapped?: (response: Notifications.NotificationResponse) => void
-): () => void {
+onNotificationReceived,
+onNotificationTapped)
+{
   const receivedSubscription = Notifications.addNotificationReceivedListener(
     (notification) => {
       console.log('Notification received:', notification);

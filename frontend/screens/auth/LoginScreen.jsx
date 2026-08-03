@@ -12,19 +12,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 
-export default function LoginScreen({ navigation }: any) {
+export default function LoginScreen({ navigation }) {
   const { colors } = useTheme();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const validateEmail = (email: string) => {
+  const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const validatePassword = (password: string) => {
+  const validatePassword = (password) => {
     return password.length >= 8;
   };
 
@@ -49,7 +49,7 @@ export default function LoginScreen({ navigation }: any) {
     try {
       await login(email, password);
       // Navigation will be handled by auth context
-    } catch (error: any) {
+    } catch (error) {
       Alert.alert('Login Failed', error.message || 'Invalid email or password');
     } finally {
       setLoading(false);
@@ -66,47 +66,47 @@ export default function LoginScreen({ navigation }: any) {
         <View style={styles.form}>
           <TextInput
             style={[
-              styles.input,
-              {
-                backgroundColor: colors.surface,
-                color: colors.text,
-                borderColor: colors.border,
-              },
-            ]}
+            styles.input,
+            {
+              backgroundColor: colors.surface,
+              color: colors.text,
+              borderColor: colors.border
+            }]
+            }
             placeholder="Email"
             placeholderTextColor={colors.textSecondary}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
-            autoCapitalize="none"
-          />
+            autoCapitalize="none" />
+          
 
           <TextInput
             style={[
-              styles.input,
-              {
-                backgroundColor: colors.surface,
-                color: colors.text,
-                borderColor: colors.border,
-              },
-            ]}
+            styles.input,
+            {
+              backgroundColor: colors.surface,
+              color: colors.text,
+              borderColor: colors.border
+            }]
+            }
             placeholder="Password"
             placeholderTextColor={colors.textSecondary}
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
-          />
+            secureTextEntry />
+          
 
           <TouchableOpacity
             style={[styles.button, { backgroundColor: colors.primary }]}
             onPress={handleLogin}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Login</Text>
-            )}
+            disabled={loading}>
+            
+            {loading ?
+            <ActivityIndicator color="#fff" /> :
+
+            <Text style={styles.buttonText}>Login</Text>
+            }
           </TouchableOpacity>
 
           <TouchableOpacity>
@@ -127,56 +127,56 @@ export default function LoginScreen({ navigation }: any) {
           </TouchableOpacity>
         </View>
       </View>
-    </View>
-  );
+    </View>);
+
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1
   },
   content: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.xl
   },
   title: {
     ...Typography.headlineLarge,
     textAlign: 'center',
-    marginBottom: Spacing.xxl,
+    marginBottom: Spacing.xxl
   },
   form: {
-    marginBottom: Spacing.xxl,
+    marginBottom: Spacing.xxl
   },
   input: {
     ...Typography.bodyLarge,
     borderWidth: 1,
     borderRadius: 8,
     padding: Spacing.md,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.md
   },
   button: {
     ...Typography.titleMedium,
     borderRadius: 8,
     padding: Spacing.md,
     alignItems: 'center',
-    marginTop: Spacing.md,
+    marginTop: Spacing.md
   },
   buttonText: {
     color: '#fff',
-    fontWeight: 'bold',
+    fontWeight: 'bold'
   },
   link: {
     ...Typography.bodyLarge,
     textAlign: 'center',
     marginTop: Spacing.md,
-    fontWeight: '600',
+    fontWeight: '600'
   },
   footer: {
-    alignItems: 'center',
+    alignItems: 'center'
   },
   footerText: {
     ...Typography.bodyLarge,
-    textAlign: 'center',
-  },
+    textAlign: 'center'
+  }
 });

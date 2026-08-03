@@ -9,20 +9,9 @@ import {
   getScheduledNotifications,
 } from '@/services/notificationService';
 
-interface NotificationContextType {
-  scheduleReminder: (
-    plantId: number,
-    plantName: string,
-    wateringDate: Date,
-    species?: string
-  ) => Promise<string | null>;
-  cancelReminder: (identifier: string) => Promise<void>;
-  getScheduled: () => Promise<number>;
-}
+const NotificationContext = createContext(undefined);
 
-const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
-
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
+export function NotificationProvider({ children }) {
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
@@ -47,15 +36,15 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   }, [isAuthenticated]);
 
   const scheduleReminder = async (
-    plantId: number,
-    plantName: string,
-    wateringDate: Date,
-    species?: string
-  ) => {
+  plantId,
+  plantName,
+  wateringDate,
+  species) =>
+  {
     return scheduleWateringReminder({ plantId, plantName, wateringDate, species });
   };
 
-  const cancelReminder = async (identifier: string) => {
+  const cancelReminder = async (identifier) => {
     return cancelScheduledNotification(identifier);
   };
 
@@ -66,11 +55,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   return (
     <NotificationContext.Provider
-      value={{ scheduleReminder, cancelReminder, getScheduled }}
-    >
+      value={{ scheduleReminder, cancelReminder, getScheduled }}>
+      
       {children}
-    </NotificationContext.Provider>
-  );
+    </NotificationContext.Provider>);
+
 }
 
 export function useNotifications() {

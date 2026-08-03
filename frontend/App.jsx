@@ -16,6 +16,6 @@ export default function App() {
           </NotificationProvider>
         </AuthProvider>
       </ThemeProvider>
-    </SafeAreaProvider>
-  );
+    </SafeAreaProvider>);
+
 }

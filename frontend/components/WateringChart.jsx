@@ -1,25 +1,17 @@
 import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import {
-  LineChart,
-  BarChart,
-} from 'react-native-chart-kit';
+import { BarChart } from 'react-native-chart-kit';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
-import { WateringLogDto } from '@/types/api';
+
 
 const screenWidth = Dimensions.get('window').width;
-
-interface WateringChartProps {
-  logs: WateringLogDto[];
-  wateringFrequency: number;
-}
 
 /**
  * Displays watering history as a chart.
  * Shows the gap (in days) between each watering over time.
  */
-export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
+export function WateringChart({ logs, wateringFrequency }) {
   const { colors } = useTheme();
 
   if (!logs || logs.length === 0) {
@@ -32,8 +24,8 @@ export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
         <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
           Water your plant to start tracking!
         </Text>
-      </View>
-    );
+      </View>);
+
   }
 
   // Sort logs oldest → newest
@@ -42,8 +34,8 @@ export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
   );
 
   // Calculate days between waterings
-  const intervals: number[] = [];
-  const labels: string[] = [];
+  const intervals = [];
+  const labels = [];
 
   for (let i = 0; i < sorted.length; i++) {
     if (i === 0) {
@@ -79,11 +71,11 @@ export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
     useShadowColorFromDataset: false,
     propsForBackgroundLines: {
       stroke: colors.border,
-      strokeDasharray: '',
+      strokeDasharray: ''
     },
     propsForLabels: {
-      fontSize: 10,
-    },
+      fontSize: 10
+    }
   };
 
   const chartWidth = screenWidth - Spacing.lg * 2 - Spacing.lg * 2;
@@ -113,13 +105,13 @@ export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
         <View style={styles.statItem}>
           <Text
             style={[
-              styles.statValue,
-              {
-                color:
-                  avgInterval <= wateringFrequency ? colors.success : colors.warning,
-              },
-            ]}
-          >
+            styles.statValue,
+            {
+              color:
+              avgInterval <= wateringFrequency ? colors.success : colors.warning
+            }]
+            }>
+            
             {avgInterval <= wateringFrequency ? '👍' : '⏰'}
           </Text>
           <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
@@ -136,10 +128,10 @@ export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
         data={{
           labels: displayLabels,
           datasets: [
-            {
-              data: displayIntervals,
-            },
-          ],
+          {
+            data: displayIntervals
+          }]
+
         }}
         width={chartWidth}
         height={180}
@@ -149,66 +141,66 @@ export function WateringChart({ logs, wateringFrequency }: WateringChartProps) {
         fromZero
         showValuesOnTopOfBars
         withInnerLines={false}
-        style={styles.chart}
-      />
+        style={styles.chart} />
+      
 
       {/* Reference line note */}
       <Text style={[styles.referenceText, { color: colors.textSecondary }]}>
         Ideal: every {wateringFrequency} days (dashed line shows target)
       </Text>
-    </View>
-  );
+    </View>);
+
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1
   },
   emptyContainer: {
     alignItems: 'center',
-    paddingVertical: Spacing.xl,
+    paddingVertical: Spacing.xl
   },
   emptyEmoji: {
     fontSize: 48,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm
   },
   emptyText: {
-    ...Typography.bodyLarge,
+    ...Typography.bodyLarge
   },
   emptySubtext: {
     ...Typography.bodyMedium,
-    marginTop: Spacing.xs,
+    marginTop: Spacing.xs
   },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.lg
   },
   statItem: {
-    alignItems: 'center',
+    alignItems: 'center'
   },
   statValue: {
     ...Typography.headlineMedium,
-    fontWeight: 'bold',
+    fontWeight: 'bold'
   },
   statLabel: {
     ...Typography.bodyMedium,
-    marginTop: Spacing.xs,
+    marginTop: Spacing.xs
   },
   statDivider: {
     width: 1,
-    backgroundColor: '#ccc',
+    backgroundColor: '#ccc'
   },
   chartTitle: {
     ...Typography.titleMedium,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm
   },
   chart: {
-    borderRadius: 8,
+    borderRadius: 8
   },
   referenceText: {
     ...Typography.bodyMedium,
     textAlign: 'center',
-    marginTop: Spacing.sm,
-  },
+    marginTop: Spacing.sm
+  }
 });

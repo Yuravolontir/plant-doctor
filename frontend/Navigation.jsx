@@ -34,53 +34,53 @@ function MainTabs() {
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          borderTopColor: colors.border
         },
-        headerShown: false,
-      }}
-    >
+        headerShown: false
+      }}>
+      
       <Tab.Screen
         name="MyPlants"
         component={MyPlantsScreen}
         options={{
           tabBarLabel: 'My Plants',
-          tabBarIcon: ({ color, size }) => (
-            <TabBarIcon name="leaf" color={color} size={size} />
-          ),
-        }}
-      />
+          tabBarIcon: ({ color, size }) =>
+          <TabBarIcon name="leaf" color={color} size={size} />
+
+        }} />
+      
       <Tab.Screen
         name="Calendar"
         component={CalendarScreen}
         options={{
           tabBarLabel: 'Calendar',
-          tabBarIcon: ({ color, size }) => (
-            <TabBarIcon name="calendar" color={color} size={size} />
-          ),
-        }}
-      />
+          tabBarIcon: ({ color, size }) =>
+          <TabBarIcon name="calendar" color={color} size={size} />
+
+        }} />
+      
       <Tab.Screen
         name="Reminders"
         component={RemindersScreen}
         options={{
           tabBarLabel: 'Reminders',
-          tabBarIcon: ({ color, size }) => (
-            <TabBarIcon name="notifications" color={color} size={size} />
-          ),
-        }}
-      />
+          tabBarIcon: ({ color, size }) =>
+          <TabBarIcon name="notifications" color={color} size={size} />
+
+        }} />
+      
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <TabBarIcon name="profile" color={color} size={size} />
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
+          tabBarIcon: ({ color, size }) =>
+          <TabBarIcon name="profile" color={color} size={size} />
+
+        }} />
+      
+    </Tab.Navigator>);
+
 }
 
 export function Navigation() {
@@ -96,48 +96,48 @@ export function Navigation() {
       <Stack.Navigator
         screenOptions={{
           headerStyle: {
-            backgroundColor: colors.surface,
+            backgroundColor: colors.surface
           },
           headerTintColor: colors.text,
           headerShadowVisible: false,
           contentStyle: {
-            backgroundColor: colors.background,
-          },
-        }}
-      >
-        {!isAuthenticated ? (
-          <>
+            backgroundColor: colors.background
+          }
+        }}>
+        
+        {!isAuthenticated ?
+        <>
             <Stack.Screen
-              name="Login"
-              component={LoginScreen}
-              options={{ title: 'Welcome Back', headerShown: false }}
-            />
+            name="Login"
+            component={LoginScreen}
+            options={{ title: 'Welcome Back', headerShown: false }} />
+          
             <Stack.Screen
-              name="Register"
-              component={RegisterScreen}
-              options={{ title: 'Create Account' }}
-            />
+            name="Register"
+            component={RegisterScreen}
+            options={{ title: 'Create Account' }} />
+          
+          </> :
+
+        <>
+            <Stack.Screen
+            name="MainTabs"
+            component={MainTabs}
+            options={{ headerShown: false }} />
+          
+            <Stack.Screen
+            name="AddPlant"
+            component={AddPlantScreen}
+            options={{ title: 'Add New Plant' }} />
+          
+            <Stack.Screen
+            name="PlantDetail"
+            component={PlantDetailScreen}
+            options={{ title: 'Plant Details' }} />
+          
           </>
-        ) : (
-          <>
-            <Stack.Screen
-              name="MainTabs"
-              component={MainTabs}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="AddPlant"
-              component={AddPlantScreen}
-              options={{ title: 'Add New Plant' }}
-            />
-            <Stack.Screen
-              name="PlantDetail"
-              component={PlantDetailScreen}
-              options={{ title: 'Plant Details' }}
-            />
-          </>
-        )}
+        }
       </Stack.Navigator>
-    </NavigationContainer>
-  );
+    </NavigationContainer>);
+
 }

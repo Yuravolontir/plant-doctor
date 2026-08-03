@@ -9,9 +9,9 @@ export default function SplashScreen() {
   useEffect(() => {
     // Auto-navigate after 2 seconds
     const timer = setTimeout(() => {
+
       // Navigation will be handled by auth context
     }, 2000);
-
     return () => clearTimeout(timer);
   }, []);
 
@@ -32,37 +32,37 @@ export default function SplashScreen() {
         <ActivityIndicator
           size="large"
           color={colors.surface}
-          style={styles.spinner}
-        />
+          style={styles.spinner} />
+        
       </View>
-    </View>
-  );
+    </View>);
+
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'center'
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.lg
   },
   logo: {
     fontSize: 80,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.md
   },
   title: {
     ...Typography.headlineLarge,
     fontWeight: 'bold',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm
   },
   subtitle: {
     ...Typography.bodyLarge,
-    marginBottom: Spacing.xxl * 2,
+    marginBottom: Spacing.xxl * 2
   },
   spinner: {
-    marginTop: Spacing.lg,
-  },
+    marginTop: Spacing.lg
+  }
 });

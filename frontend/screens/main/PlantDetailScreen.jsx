@@ -16,17 +16,17 @@ import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, wateringApi, getErrorMessage } from '@/services/api';
 import { scheduleWateringReminder } from '@/services/notificationService';
 import { WateringChart } from '@/components/WateringChart';
-import { PlantDetailDto, WateringLogDto } from '@/types/api';
 
-export default function PlantDetailScreen({ route, navigation }: any) {
+
+export default function PlantDetailScreen({ route, navigation }) {
   const { colors } = useTheme();
   const plantId = route?.params?.plantId;
 
-  const [plant, setPlant] = useState<PlantDetailDto | null>(null);
-  const [wateringLogs, setWateringLogs] = useState<WateringLogDto[]>([]);
+  const [plant, setPlant] = useState(null);
+  const [wateringLogs, setWateringLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
   const [watering, setWatering] = useState(false);
 
   const loadPlant = useCallback(async () => {
@@ -39,9 +39,9 @@ export default function PlantDetailScreen({ route, navigation }: any) {
     try {
       setError(null);
       const [plantRes, logsRes] = await Promise.all([
-        plantsApi.getById(plantId),
-        wateringApi.getLogs(plantId),
-      ]);
+      plantsApi.getById(plantId),
+      wateringApi.getLogs(plantId)]
+      );
       setPlant(plantRes.data);
       setWateringLogs(logsRes.data);
       navigation.setOptions({ title: plantRes.data.Name });
@@ -75,8 +75,8 @@ export default function PlantDetailScreen({ route, navigation }: any) {
         await scheduleWateringReminder({
           plantId: plant.Id,
           plantName: plant.Name,
-          wateringDate: new Date(plant.NextWateringDate!),
-          species: plant.Species || undefined,
+          wateringDate: new Date(plant.NextWateringDate),
+          species: plant.Species || undefined
         });
       }
 
@@ -93,20 +93,20 @@ export default function PlantDetailScreen({ route, navigation }: any) {
       'Delete Plant',
       `Are you sure you want to delete ${plant?.Name}?`,
       [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await plantsApi.delete(plantId);
-              navigation.goBack();
-            } catch (err) {
-              Alert.alert('Error', getErrorMessage(err));
-            }
-          },
-        },
-      ]
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await plantsApi.delete(plantId);
+            navigation.goBack();
+          } catch (err) {
+            Alert.alert('Error', getErrorMessage(err));
+          }
+        }
+      }]
+
     );
   };
 
@@ -114,27 +114,27 @@ export default function PlantDetailScreen({ route, navigation }: any) {
     if (!plant) return;
     try {
       await Share.share({
-        message: `Check out my ${plant.Species || plant.Name}! 🌱 Health: ${plant.HealthStatus}`,
+        message: `Check out my ${plant.Species || plant.Name}! 🌱 Health: ${plant.HealthStatus}`
       });
     } catch (err) {
       console.error('Share failed:', err);
     }
   };
 
-  const getHealthColor = (status: string) => {
+  const getHealthColor = (status) => {
     if (status === 'Healthy') return colors.success;
     if (status === 'Warning') return colors.warning;
     if (status === 'Critical' || status === 'Sick') return colors.error;
     return colors.textSecondary;
   };
 
-  const formatDate = (dateStr?: string) => {
+  const formatDate = (dateStr) => {
     if (!dateStr) return 'Unknown';
     const date = new Date(dateStr);
     return date.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
-      year: 'numeric',
+      year: 'numeric'
     });
   };
 
@@ -147,8 +147,8 @@ export default function PlantDetailScreen({ route, navigation }: any) {
             Loading plant details...
           </Text>
         </View>
-      </View>
-    );
+      </View>);
+
   }
 
   if (error || !plant) {
@@ -161,38 +161,38 @@ export default function PlantDetailScreen({ route, navigation }: any) {
           </Text>
           <TouchableOpacity
             style={[styles.retryButton, { backgroundColor: colors.primary }]}
-            onPress={loadPlant}
-          >
+            onPress={loadPlant}>
+            
             <Text style={styles.retryButtonText}>Try Again</Text>
           </TouchableOpacity>
         </View>
-      </View>
-    );
+      </View>);
+
   }
 
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={colors.primary}
-        />
-      }
-    >
+      <RefreshControl
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        tintColor={colors.primary} />
+
+      }>
+      
       {/* Plant Photo */}
       <View style={styles.photoContainer}>
-        {plant.PhotoUrl ? (
-          <Image
-            source={{ uri: plant.PhotoUrl }}
-            style={styles.plantPhoto}
-          />
-        ) : (
-          <View style={[styles.photoPlaceholder, { backgroundColor: colors.surface }]}>
+        {plant.PhotoUrl ?
+        <Image
+          source={{ uri: plant.PhotoUrl }}
+          style={styles.plantPhoto} /> :
+
+
+        <View style={[styles.photoPlaceholder, { backgroundColor: colors.surface }]}>
             <Text style={styles.photoPlaceholderEmoji}>🌱</Text>
           </View>
-        )}
+        }
       </View>
 
       {/* Name & Species */}
@@ -200,20 +200,20 @@ export default function PlantDetailScreen({ route, navigation }: any) {
         <Text style={[styles.plantName, { color: colors.text }]}>
           {plant.Name}
         </Text>
-        {plant.Species && (
-          <Text style={[styles.plantSpecies, { color: colors.textSecondary }]}>
+        {plant.Species &&
+        <Text style={[styles.plantSpecies, { color: colors.textSecondary }]}>
             {plant.Species}
           </Text>
-        )}
+        }
 
         {/* Health Badge */}
         <View style={styles.healthRow}>
           <View
             style={[
-              styles.healthBadge,
-              { backgroundColor: getHealthColor(plant.HealthStatus) },
-            ]}
-          >
+            styles.healthBadge,
+            { backgroundColor: getHealthColor(plant.HealthStatus) }]
+            }>
+            
             <Text style={styles.healthBadgeText}>
               {plant.HealthStatus === 'Healthy' ? '🌿 ' : '⚠ '}
               {plant.HealthStatus}
@@ -255,22 +255,22 @@ export default function PlantDetailScreen({ route, navigation }: any) {
           </Text>
         </View>
 
-        {plant.AIAnalysis?.Watering.Instructions && (
-          <Text style={[styles.tipText, { color: colors.textSecondary }]}>
+        {plant.AIAnalysis?.Watering.Instructions &&
+        <Text style={[styles.tipText, { color: colors.textSecondary }]}>
             💡 {plant.AIAnalysis.Watering.Instructions}
           </Text>
-        )}
+        }
 
         <TouchableOpacity
           style={[styles.waterButton, { backgroundColor: colors.primary }]}
           onPress={handleMarkAsWatered}
-          disabled={watering}
-        >
-          {watering ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.waterButtonText}>💧 Mark as Watered</Text>
-          )}
+          disabled={watering}>
+          
+          {watering ?
+          <ActivityIndicator color="#fff" /> :
+
+          <Text style={styles.waterButtonText}>💧 Mark as Watered</Text>
+          }
         </TouchableOpacity>
       </View>
 
@@ -280,8 +280,8 @@ export default function PlantDetailScreen({ route, navigation }: any) {
           ☀️ Care Tips
         </Text>
 
-        {plant.LightRequirement && (
-          <View style={styles.infoRow}>
+        {plant.LightRequirement &&
+        <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
               💡 Light
             </Text>
@@ -289,10 +289,10 @@ export default function PlantDetailScreen({ route, navigation }: any) {
               {plant.LightRequirement}
             </Text>
           </View>
-        )}
+        }
 
-        {plant.HumidityRequirement && (
-          <View style={styles.infoRow}>
+        {plant.HumidityRequirement &&
+        <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
               💦 Humidity
             </Text>
@@ -300,10 +300,10 @@ export default function PlantDetailScreen({ route, navigation }: any) {
               {plant.HumidityRequirement}
             </Text>
           </View>
-        )}
+        }
 
-        {plant.TemperatureRequirement && (
-          <View style={styles.infoRow}>
+        {plant.TemperatureRequirement &&
+        <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
               🌡️ Temperature
             </Text>
@@ -311,20 +311,20 @@ export default function PlantDetailScreen({ route, navigation }: any) {
               {plant.TemperatureRequirement}
             </Text>
           </View>
-        )}
+        }
 
-        {plant.AIAnalysis?.Care.Tips && plant.AIAnalysis.Care.Tips.length > 0 && (
-          <View style={styles.tipsList}>
-            {plant.AIAnalysis.Care.Tips.map((tip, index) => (
-              <Text
-                key={index}
-                style={[styles.tipText, { color: colors.textSecondary }]}
-              >
+        {plant.AIAnalysis?.Care.Tips && plant.AIAnalysis.Care.Tips.length > 0 &&
+        <View style={styles.tipsList}>
+            {plant.AIAnalysis.Care.Tips.map((tip, index) =>
+          <Text
+            key={index}
+            style={[styles.tipText, { color: colors.textSecondary }]}>
+            
                 • {tip}
               </Text>
-            ))}
+          )}
           </View>
-        )}
+        }
       </View>
 
       {/* Watering History Chart */}
@@ -339,8 +339,8 @@ export default function PlantDetailScreen({ route, navigation }: any) {
       <View style={styles.actionsRow}>
         <TouchableOpacity
           style={[styles.actionButton, { borderColor: colors.error }]}
-          onPress={handleDelete}
-        >
+          onPress={handleDelete}>
+          
           <Text style={[styles.actionButtonText, { color: colors.error }]}>
             Delete Plant
           </Text>
@@ -348,8 +348,8 @@ export default function PlantDetailScreen({ route, navigation }: any) {
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
-          onPress={handleShare}
-        >
+          onPress={handleShare}>
+          
           <Text style={[styles.actionButtonText, { color: colors.text }]}>
             Share
           </Text>
@@ -357,147 +357,147 @@ export default function PlantDetailScreen({ route, navigation }: any) {
       </View>
 
       <View style={{ height: Spacing.xxl }} />
-    </ScrollView>
-  );
+    </ScrollView>);
+
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'center'
   },
   loadingText: {
     ...Typography.bodyLarge,
-    marginTop: Spacing.md,
+    marginTop: Spacing.md
   },
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.xl
   },
   errorEmoji: {
     fontSize: 64,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.md
   },
   errorTitle: {
     ...Typography.headlineMedium,
     marginBottom: Spacing.xl,
-    textAlign: 'center',
+    textAlign: 'center'
   },
   retryButton: {
     borderRadius: 8,
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.md
   },
   retryButtonText: {
     ...Typography.titleMedium,
     color: '#fff',
-    fontWeight: 'bold',
+    fontWeight: 'bold'
   },
   photoContainer: {
     width: '100%',
     height: 300,
-    backgroundColor: '#000',
+    backgroundColor: '#000'
   },
   plantPhoto: {
     width: '100%',
-    height: '100%',
+    height: '100%'
   },
   photoPlaceholder: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'center'
   },
   photoPlaceholderEmoji: {
-    fontSize: 80,
+    fontSize: 80
   },
   section: {
     marginHorizontal: Spacing.lg,
     marginVertical: Spacing.sm,
     borderRadius: 12,
-    padding: Spacing.lg,
+    padding: Spacing.lg
   },
   plantName: {
     ...Typography.headlineMedium,
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.xs
   },
   plantSpecies: {
     ...Typography.bodyLarge,
     fontStyle: 'italic',
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.md
   },
   healthRow: {
     flexDirection: 'row',
-    marginTop: Spacing.xs,
+    marginTop: Spacing.xs
   },
   healthBadge: {
     borderRadius: 16,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.xs
   },
   healthBadgeText: {
     ...Typography.labelLarge,
     color: '#fff',
-    fontWeight: 'bold',
+    fontWeight: 'bold'
   },
   sectionTitle: {
     ...Typography.titleLarge,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.md
   },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.sm
   },
   infoLabel: {
-    ...Typography.bodyLarge,
+    ...Typography.bodyLarge
   },
   infoValue: {
     ...Typography.bodyLarge,
     fontWeight: '600',
     flex: 1,
-    textAlign: 'right',
+    textAlign: 'right'
   },
   tipText: {
     ...Typography.bodyMedium,
     marginTop: Spacing.sm,
-    lineHeight: 20,
+    lineHeight: 20
   },
   tipsList: {
-    marginTop: Spacing.sm,
+    marginTop: Spacing.sm
   },
   waterButton: {
     borderRadius: 8,
     padding: Spacing.md,
     alignItems: 'center',
-    marginTop: Spacing.lg,
+    marginTop: Spacing.lg
   },
   waterButtonText: {
     ...Typography.titleMedium,
     color: '#fff',
-    fontWeight: 'bold',
+    fontWeight: 'bold'
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
     marginTop: Spacing.md,
-    gap: Spacing.md,
+    gap: Spacing.md
   },
   actionButton: {
     flex: 1,
     borderRadius: 8,
     padding: Spacing.md,
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 1
   },
   actionButtonText: {
     ...Typography.labelLarge,
-    fontWeight: '600',
-  },
+    fontWeight: '600'
+  }
 });

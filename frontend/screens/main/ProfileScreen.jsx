@@ -7,7 +7,6 @@ import {
   ScrollView,
   Alert,
   Switch,
-  Linking,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -15,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typography, Spacing } from '@/constants/colors';
 import { APP_CONFIG } from '@/constants/config';
 
-export default function ProfileScreen({ navigation }: any) {
+export default function ProfileScreen({ navigation }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme, colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -25,13 +24,13 @@ export default function ProfileScreen({ navigation }: any) {
       'Logout',
       'Are you sure you want to log out?',
       [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Logout',
-          style: 'destructive',
-          onPress: () => logout(),
-        },
-      ]
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: () => logout()
+      }]
+
     );
   };
 
@@ -39,21 +38,17 @@ export default function ProfileScreen({ navigation }: any) {
     icon,
     label,
     children,
-    showDivider = true,
-  }: {
-    icon: string;
-    label: string;
-    children: React.ReactNode;
-    showDivider?: boolean;
-  }) => (
-    <View style={[styles.settingRow, showDivider && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+    showDivider = true
+
+  }) =>
+  <View style={[styles.settingRow, showDivider && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
       <View style={styles.settingLeft}>
         <Text style={styles.settingIcon}>{icon}</Text>
         <Text style={[styles.settingLabel, { color: colors.text }]}>{label}</Text>
       </View>
       {children}
-    </View>
-  );
+    </View>;
+
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={{ paddingBottom: Spacing.xl }}>
@@ -82,8 +77,8 @@ export default function ProfileScreen({ navigation }: any) {
             value={theme === 'dark'}
             onValueChange={toggleTheme}
             trackColor={{ false: colors.border, true: colors.primary }}
-            thumbColor="#fff"
-          />
+            thumbColor="#fff" />
+          
         </SettingRow>
       </View>
 
@@ -101,12 +96,12 @@ export default function ProfileScreen({ navigation }: any) {
         </SettingRow>
         <SettingRow icon="📅" label="Member Since">
           <Text style={[styles.settingValue, { color: colors.textSecondary }]}>
-            {user?.CreatedAt
-              ? new Date(user.CreatedAt).toLocaleDateString('en-US', {
-                  month: 'short',
-                  year: 'numeric',
-                })
-              : 'Unknown'}
+            {user?.CreatedAt ?
+            new Date(user.CreatedAt).toLocaleDateString('en-US', {
+              month: 'short',
+              year: 'numeric'
+            }) :
+            'Unknown'}
           </Text>
         </SettingRow>
       </View>
@@ -137,8 +132,8 @@ export default function ProfileScreen({ navigation }: any) {
       <View style={styles.logoutContainer}>
         <TouchableOpacity
           style={[styles.logoutButton, { borderColor: colors.error }]}
-          onPress={handleLogout}
-        >
+          onPress={handleLogout}>
+          
           <Text style={[styles.logoutButtonText, { color: colors.error }]}>
             🚪 Logout
           </Text>
@@ -154,18 +149,18 @@ export default function ProfileScreen({ navigation }: any) {
           Plant Doctor v{APP_CONFIG.version}
         </Text>
       </View>
-    </ScrollView>
-  );
+    </ScrollView>);
+
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1
   },
   header: {
     alignItems: 'center',
     paddingVertical: Spacing.xxl,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.lg
   },
   avatarContainer: {
     width: 80,
@@ -174,82 +169,82 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.3)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.md
   },
   avatarText: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#fff',
+    color: '#fff'
   },
   userName: {
     ...Typography.titleLarge,
     color: '#fff',
     fontWeight: 'bold',
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.xs
   },
   userBadge: {
     ...Typography.bodyMedium,
-    color: 'rgba(255,255,255,0.9)',
+    color: 'rgba(255,255,255,0.9)'
   },
   sectionHeader: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,
-    paddingBottom: Spacing.sm,
+    paddingBottom: Spacing.sm
   },
   sectionHeaderText: {
     ...Typography.labelLarge,
     fontSize: 12,
-    letterSpacing: 1,
+    letterSpacing: 1
   },
   card: {
     marginHorizontal: Spacing.lg,
     borderRadius: 12,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.lg
   },
   settingRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.md
   },
   settingLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
+    gap: Spacing.md
   },
   settingIcon: {
-    fontSize: 20,
+    fontSize: 20
   },
   settingLabel: {
-    ...Typography.bodyLarge,
+    ...Typography.bodyLarge
   },
   settingValue: {
-    ...Typography.bodyMedium,
+    ...Typography.bodyMedium
   },
   logoutContainer: {
     paddingHorizontal: Spacing.lg,
-    marginTop: Spacing.xl,
+    marginTop: Spacing.xl
   },
   logoutButton: {
     borderRadius: 12,
     padding: Spacing.md,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 1.5
   },
   logoutButtonText: {
     ...Typography.titleMedium,
-    fontWeight: '600',
+    fontWeight: '600'
   },
   footer: {
     alignItems: 'center',
-    paddingVertical: Spacing.xl,
+    paddingVertical: Spacing.xl
   },
   footerText: {
     ...Typography.bodyMedium,
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.xs
   },
   footerVersion: {
     ...Typography.bodyMedium,
-    fontSize: 12,
-  },
+    fontSize: 12
+  }
 });

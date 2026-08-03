@@ -15,7 +15,6 @@ Plant Doctor helps you take care of your plants by:
 
 ### Frontend
 - **React Native** with Expo (~54.0)
-- **TypeScript** (~5.9.2)
 - **React Navigation** (^7.1.8)
 - **Gluestack UI** (^3.0.20)
 - **expo-camera** - Plant photos
@@ -24,7 +23,7 @@ Plant Doctor helps you take care of your plants by:
 - **React Native Calendars** - Schedule view
 
 ### Backend
-- **ASP.NET Core Web API** (.NET 8.0)
+- **ASP.NET Core Web API** (.NET 9.0)
 - **Entity Framework Core** (^8.0)
 - **PostgreSQL** (^15.x)
 - **JWT Bearer** Authentication
@@ -36,7 +35,7 @@ Plant Doctor helps you take care of your plants by:
 ```
 PlantDoctor/
 ├── frontend/              # React Native app
-│   ├── app/              # Screens & components
+│   ├── screens/          # App screens
 │   ├── components/       # Reusable UI components
 │   ├── services/         # API clients, utilities
 │   ├── contexts/         # React contexts
@@ -61,7 +60,7 @@ PlantDoctor/
 - **Node.js** (v18+)
 - **npm** or **yarn**
 - **Expo Go** app on your phone
-- **.NET 8.0 SDK**
+- **.NET 9.0 SDK**
 - **PostgreSQL** (or use cloud hosting)
 
 ### Frontend Setup
@@ -96,7 +95,7 @@ dotnet run
 
 API will be available at: `https://localhost:5000`
 
-## 🎯 Features (7 Screens)
+## 🎯 Features (9 Screens)
 
 1. **Splash** - Welcome screen
 2. **Login/Register** - Authentication
@@ -105,6 +104,7 @@ API will be available at: `https://localhost:5000`
 5. **Plant Detail** - Care information
 6. **Calendar** - Watering schedule
 7. **Reminders** - Notification settings
+8. **Profile** - Account and theme settings
 
 ## 🔑 Environment Variables
 
@@ -117,10 +117,10 @@ CLOUDINARY_URL=cloudinary://...
 OPENAI_API_KEY=your_openai_key  # Fallback
 ```
 
-### Frontend (app.config.js)
-```javascript
-extra: {
-  apiUrl: 'https://your-api.com',
+### Frontend (app.json)
+```json
+"extra": {
+  "apiUrl": "http://plantdoctor.somee.com"
 }
 ```
 
@@ -228,5 +228,5 @@ Educational project for React + Web API course
 - Cloudinary for image hosting
 ---
 
-**Status:** 🚧 In Development  
-**Last Updated:** 1.8.2026
+**Status:** ✅ Deployed — API at http://plantdoctor.somee.com  
+**Last Updated:** 3.8.2026

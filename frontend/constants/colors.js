@@ -1,30 +1,6 @@
-export interface Colors {
-  // Primary colors
-  primary: string;
-  primaryLight: string;
-  primaryDark: string;
 
-  // Background & Surface
-  background: string;
-  surface: string;
 
-  // Text colors
-  text: string;
-  textSecondary: string;
-
-  // UI Elements
-  border: string;
-  error: string;
-  warning: string;
-  success: string;
-  info: string;
-
-  // Overlay
-  overlay: string;
-  overlayDark: string;
-}
-
-export const Theme: Record<'light' | 'dark', Colors> = {
+export const Theme = {
   light: {
     // Primary - Green plant theme
     primary: '#4CAF50',
@@ -48,7 +24,7 @@ export const Theme: Record<'light' | 'dark', Colors> = {
 
     // Overlay
     overlay: 'rgba(0, 0, 0, 0.5)',
-    overlayDark: 'rgba(0, 0, 0, 0.7)',
+    overlayDark: 'rgba(0, 0, 0, 0.7)'
   },
   dark: {
     // Primary - Lighter green for dark mode
@@ -73,8 +49,8 @@ export const Theme: Record<'light' | 'dark', Colors> = {
 
     // Overlay
     overlay: 'rgba(0, 0, 0, 0.7)',
-    overlayDark: 'rgba(0, 0, 0, 0.85)',
-  },
+    overlayDark: 'rgba(0, 0, 0, 0.85)'
+  }
 };
 
 export const Spacing = {
@@ -83,53 +59,53 @@ export const Spacing = {
   md: 16,
   lg: 24,
   xl: 32,
-  xxl: 48,
+  xxl: 48
 };
 
 export const Typography = {
   displayLarge: {
     fontSize: 57,
     lineHeight: 64,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   displayMedium: {
     fontSize: 45,
     lineHeight: 52,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   headlineLarge: {
     fontSize: 32,
     lineHeight: 40,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   headlineMedium: {
     fontSize: 28,
     lineHeight: 36,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   titleLarge: {
     fontSize: 22,
     lineHeight: 28,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   titleMedium: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: '500' as const,
+    fontWeight: '500'
   },
   bodyLarge: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   bodyMedium: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '400' as const,
+    fontWeight: '400'
   },
   labelLarge: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '500' as const,
-  },
+    fontWeight: '500'
+  }
 };

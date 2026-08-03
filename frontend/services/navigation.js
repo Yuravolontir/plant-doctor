@@ -6,7 +6,7 @@ import { createNavigationContainerRef } from '@react-navigation/native';
  */
 export const navigationRef = createNavigationContainerRef();
 
-export function navigate(name: string, params?: object) {
+export function navigate(name, params) {
   if (navigationRef.isReady()) {
     // @ts-expect-error - route names are not statically typed here
     navigationRef.navigate(name, params);

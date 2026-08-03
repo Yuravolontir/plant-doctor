@@ -1,22 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { User } from '@/types/api';
 
-interface AuthContextType {
-  isAuthenticated: boolean;
-  isAuthLoading: boolean;
-  user: User | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-}
+const AuthContext = createContext(undefined);
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     checkAuthStatus();
@@ -57,7 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (email, password) => {
     try {
       const { authApi } = await import('@/services/api');
       const response = await authApi.login(email, password);
@@ -70,14 +60,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setUser(userData);
       setIsAuthenticated(true);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Login failed:', error);
       const errorMessage = error.response?.data?.error || 'Login failed. Please try again.';
       throw new Error(errorMessage);
     }
   };
 
-  const register = async (email: string, password: string) => {
+  const register = async (email, password) => {
     try {
       const { authApi } = await import('@/services/api');
       const response = await authApi.register(email, password);
@@ -90,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setUser(userData);
       setIsAuthenticated(true);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Registration failed:', error);
       const errorMessage = error.response?.data?.error || 'Registration failed. Please try again.';
       throw new Error(errorMessage);
@@ -118,12 +108,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         login,
         register,
-        logout,
-      }}
-    >
+        logout
+      }}>
+      
       {children}
-    </AuthContext.Provider>
-  );
+    </AuthContext.Provider>);
+
 }
 
 export function useAuth() {

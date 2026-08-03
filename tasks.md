@@ -38,14 +38,12 @@ Estimated: 4 hours
 Steps:
 1. Create Expo project: npx create-expo-app
 2. Configure app.json (name, package, plugins)
-3. Setup TypeScript
 4. Configure ESLint
 5. Test basic app runs on Expo Go
 
 Deliverables:
 - Running Expo project
 - Package.json configured
-- TypeScript working
 ```
 
 #### Task 1.2: Setup Navigation & Theme

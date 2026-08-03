@@ -76,7 +76,6 @@
 | **Expo** | Platform & Tooling | ~54.0 |
 | **React Native** | Core framework | ^0.81.5 |
 | **React** | UI Library | 19.1.0 |
-| **TypeScript** | Type Safety | ~5.9.2 |
 | **expo-camera** | Camera access | ~latest |
 | **expo-image-picker** | Gallery access | ~latest |
 | **expo-notifications** | Push notifications | ~latest |

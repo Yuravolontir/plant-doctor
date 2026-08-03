@@ -1,18 +1,11 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
-export interface CapturedImage {
-  uri: string;
-  base64: string;
-  width?: number;
-  height?: number;
-}
-
 /**
  * Request camera permission.
  * Returns true if granted.
  */
-export async function requestCameraPermission(): Promise<boolean> {
+export async function requestCameraPermission() {
   if (Platform.OS === 'web') return false;
 
   const { granted } = await ImagePicker.requestCameraPermissionsAsync();
@@ -23,7 +16,7 @@ export async function requestCameraPermission(): Promise<boolean> {
  * Request media library (gallery) permission.
  * Returns true if granted.
  */
-export async function requestGalleryPermission(): Promise<boolean> {
+export async function requestGalleryPermission() {
   if (Platform.OS === 'web') return true;
 
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -34,7 +27,7 @@ export async function requestGalleryPermission(): Promise<boolean> {
  * Pick an image from the device gallery.
  * Returns the image with base64 data, or null if cancelled.
  */
-export async function pickFromGallery(): Promise<CapturedImage | null> {
+export async function pickFromGallery() {
   const hasPermission = await requestGalleryPermission();
   if (!hasPermission) {
     throw new Error('Gallery permission denied. Please enable it in Settings.');
@@ -45,7 +38,7 @@ export async function pickFromGallery(): Promise<CapturedImage | null> {
     allowsEditing: true,
     aspect: [1, 1],
     quality: 0.7, // 0.7 balances quality vs. upload size
-    base64: true,
+    base64: true
   });
 
   if (result.canceled || !result.assets || result.assets.length === 0) {
@@ -61,7 +54,7 @@ export async function pickFromGallery(): Promise<CapturedImage | null> {
     uri: asset.uri,
     base64: asset.base64,
     width: asset.width,
-    height: asset.height,
+    height: asset.height
   };
 }
 
@@ -71,7 +64,7 @@ export async function pickFromGallery(): Promise<CapturedImage | null> {
  * pre-checking via expo-camera).
  * Returns the image with base64 data, or null if cancelled.
  */
-export async function takePhoto(): Promise<CapturedImage | null> {
+export async function takePhoto() {
   // Request camera permission first (needed for ImagePicker camera on some platforms)
   const perm = await ImagePicker.requestCameraPermissionsAsync();
   if (!perm.granted) {
@@ -84,7 +77,7 @@ export async function takePhoto(): Promise<CapturedImage | null> {
     allowsEditing: true,
     aspect: [1, 1],
     quality: 0.7,
-    base64: true,
+    base64: true
   });
 
   if (result.canceled || !result.assets || result.assets.length === 0) {
@@ -100,6 +93,6 @@ export async function takePhoto(): Promise<CapturedImage | null> {
     uri: asset.uri,
     base64: asset.base64,
     width: asset.width,
-    height: asset.height,
+    height: asset.height
   };
 }
