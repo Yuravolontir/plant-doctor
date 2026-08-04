@@ -1,114 +1,116 @@
-# Plant Doctor 🌱
+# Plant Doctor
 
-React Native приложение для ухода за растениями. Фотографируешь растение — ИИ
-определяет вид, оценивает здоровье и составляет график полива.
+Учебное React Native приложение для ухода за растениями.
 
-Учебный проект: Ruppin College, курс Full Stack React + Web API.
+Пользователь фотографирует растение, Plant.id определяет вид, а приложение
+сохраняет растение и даты полива в PostgreSQL.
 
----
+## Требования курса
 
-## Что умеет
+Проект содержит:
 
-- Определение вида растения по фотографии (Plant.id API)
-- Оценка здоровья и советы по уходу
-- График полива с напоминаниями на устройстве
-- Календарь поливов
-- Тёмная и светлая темы
+- 7 экранов;
+- React Native и React Native Paper;
+- C# Web API и PostgreSQL;
+- камеру (`expo-image-picker`);
+- уведомления (`expo-notifications`);
+- календарь (`react-native-calendars`).
 
----
+## Семь экранов
 
-## Технологии
+1. `LoginScreen` - вход.
+2. `RegisterScreen` - регистрация.
+3. `MyPlantsScreen` - список растений.
+4. `AddPlantScreen` - фотографирование и добавление растения.
+5. `PlantDetailScreen` - информация, полив и удаление.
+6. `CalendarScreen` - даты следующего полива.
+7. `RemindersScreen` - создание и удаление напоминаний.
 
-**Клиент** — React Native (Expo 54), React Navigation, axios,
-expo-image-picker, expo-notifications, react-native-calendars, AsyncStorage.
+## Как устроен frontend
 
-**Сервер** — ASP.NET Core 9, Entity Framework Core, PostgreSQL (Supabase),
-JWT + BCrypt, Cloudinary для фотографий, Plant.id для распознавания.
+```text
+App.jsx
+  подключает Paper и AuthProvider
 
----
+Navigation.jsx
+  выбирает экраны для гостя или авторизованного пользователя
 
-## Структура
+screens/
+  показывают данные и обрабатывают нажатия
 
+services/api.js
+  отправляет HTTP-запросы backend
+
+services/imageHelper.js
+  открывает камеру или галерею
+
+services/notificationService.js
+  создаёт уведомление на телефоне
+
+contexts/AuthContext.jsx
+  хранит текущего пользователя и JWT
 ```
-frontend/          React Native приложение
-  screens/         экраны (8 навигируемых)
-  contexts/        темы и авторизация
-  services/        обращения к API, камера, уведомления
-  constants/       палитра, типографика, настройки
 
-backend/PlantDoctor.Api/
-  Controllers/     HTTP-эндпоинты
-  Services/        бизнес-логика
-  Models/          таблицы БД
-  DTOs/            формат запросов и ответов
-  Data/            EF Core контекст
+## Как устроен backend
+
+```text
+Program.cs
+  настраивает базу, JWT, Swagger и Dependency Injection
+
+Controllers/
+  принимают HTTP-запросы от frontend
+
+Services/
+  авторизация, Plant.id, Cloudinary и напоминания
+
+Models/
+  таблицы PostgreSQL
+
+DTOs/DTOs.cs
+  данные запросов и ответов
+
+Data/PlantDoctorDbContext.cs
+  соединяет модели с Entity Framework
 ```
 
----
+## Добавление растения
 
-## Как запустить локально
+```text
+AddPlantScreen
+  -> api.js
+  -> PlantsController
+  -> CloudinaryService сохраняет фотографию
+  -> PlantIdService определяет вид
+  -> PlantDoctorDbContext сохраняет растение
+  -> PostgreSQL
+```
 
-### Сервер
+## Авторизация
+
+```text
+LoginScreen
+  -> AuthContext
+  -> AuthController
+  -> AuthService
+  -> JWT сохраняется в AsyncStorage
+```
+
+## Запуск
+
+Backend:
 
 ```bash
 cd backend/PlantDoctor.Api
 dotnet run
 ```
 
-Swagger — на `http://localhost:5000/swagger`.
-
-Секреты берутся из `appsettings.Development.json` (в репозиторий не попадает,
-образец — `appsettings.Development.json.example`).
-
-База уже создана на Supabase и миграции применены. Если поднимаешь схему
-с нуля на пустой базе:
-
-```bash
-dotnet ef database update
-```
-
-### Клиент
+Frontend:
 
 ```bash
 cd frontend
+npm install
 npx expo start --clear
 ```
 
-QR-код сканируется из Expo Go. Телефон должен быть в той же сети; если
-брандмауэр Windows блокирует порт 8081 — открой его или запускай с `--tunnel`.
-
----
-
-## Деплой сервера на Somee
-
-Somee выбран потому, что FreeASPHosting поддерживает .NET только до 7-й версии,
-а проект на .NET 9. База остаётся на Supabase — база от Somee не нужна.
-
-**1. Собрать**
-
-```powershell
-cd backend\PlantDoctor.Api
-dotnet publish -c Release -o .\publish
-copy appsettings.Production.json .\publish\
-```
-
-`appsettings.Production.json` содержит реальные ключи и подключается к Supabase
-через пулер на порту **6543** — Somee блокирует исходящий 5432.
-
-**2. Залить**
-
-В панели Somee: **File Manager** → корень сайта → загрузить **содержимое** папки
-`publish` (не саму папку). Если принимает только zip — заархивировать и
-распаковать на сервере.
-
-**3. Проверить**
-
-`http://plantdoctor.somee.com/swagger` должен открыться.
-
----
-
-## Безопасность
-
-Реальные ключи лежат только в `appsettings.Development.json`,
-`appsettings.Production.json` и `frontend/.env` — все три в `.gitignore`.
-Отслеживаемый `appsettings.json` содержит пустые значения.
+Секреты backend находятся в `appsettings.Development.json`, а адрес API - в
+`frontend/.env`. Эти файлы не сохраняются в Git.

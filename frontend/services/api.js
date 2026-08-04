@@ -101,8 +101,6 @@ export const plantsApi = {
   create: (name, photoData) =>
     apiClient.post('/api/plants', { name, photoData }),
 
-  analyze: (photoData) => apiClient.post('/api/plants/analyze', { photoData }),
-
   delete: (id) => apiClient.delete(`/api/plants/${id}`),
 };
 
@@ -119,5 +117,3 @@ export const notificationsApi = {
 
   delete: (id) => apiClient.delete(`/api/notifications/${id}`),
 };
-
-export default apiClient;

@@ -49,7 +49,7 @@ public class AuthController : ControllerBase
         {
             return Unauthorized(new { error = ex.Message });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new { error = "Login failed" });
         }

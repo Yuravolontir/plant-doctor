@@ -63,6 +63,8 @@ logs/
 # Temporary
 .cache/
 .temp/
+/tmp/
+/output/
 
 # Local caches
 .history/

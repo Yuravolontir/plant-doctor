@@ -1,486 +1,109 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  Image,
-  Alert,
-  RefreshControl,
-  Share,
-} from 'react-native';
-import { useTheme } from '@/contexts/ThemeContext';
-import { Typography, Spacing } from '@/constants/colors';
+import { useEffect, useState } from 'react';
+import { Alert, Image, ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, Button, Card, Text } from 'react-native-paper';
 import { plantsApi, wateringApi, getErrorMessage } from '@/services/api';
-import { scheduleWateringReminder } from '@/services/notificationService';
-import { healthColor, formatDate } from '@/utils/plantHelpers';
+import {
+  requestNotificationPermissions,
+  scheduleWateringReminder,
+} from '@/services/notificationService';
+import { formatDate } from '@/utils/plantHelpers';
 
 export default function PlantDetailScreen({ route, navigation }) {
-  const { colors } = useTheme();
-  const plantId = route?.params?.plantId;
-
+  const { plantId } = route.params;
   const [plant, setPlant] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState(null);
-  const [watering, setWatering] = useState(false);
+  const [error, setError] = useState('');
 
-  const loadPlant = async () => {
-    if (!plantId) {
-      setError('Plant ID is missing');
-      setLoading(false);
-      return;
-    }
-
+  async function loadPlant() {
+    setError('');
     try {
-      setError(null);
-      const plantRes = await plantsApi.getById(plantId);
-      setPlant(plantRes.data);
-      navigation.setOptions({ title: plantRes.data.Name });
-
-      // Hand the fresh plant back to whoever called us. Reading `plant`
-      // right after this function returns would give the OLD value —
-      // setPlant only takes effect on the next render.
-      return plantRes.data;
+      const response = await plantsApi.getById(plantId);
+      setPlant(response.data);
     } catch (err) {
-      console.error('Failed to load plant:', err);
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  // Reload whenever we're pointed at a different plant.
   useEffect(() => {
     loadPlant();
   }, [plantId]);
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await loadPlant();
-    setRefreshing(false);
-  };
-
-  const handleMarkAsWatered = async () => {
-    setWatering(true);
+  async function waterPlant() {
     try {
-      await wateringApi.logWatering(plantId);
+      await wateringApi.logWatering(plantId, 'Watered from the app');
+      const response = await plantsApi.getById(plantId);
+      const updatedPlant = response.data;
+      setPlant(updatedPlant);
 
-      // Reload to get the new watering date, and use what comes back —
-      // not the `plant` state, which still holds the previous date here.
-      const updated = await loadPlant();
-
-      if (updated?.NextWateringDate) {
+      if (await requestNotificationPermissions()) {
         await scheduleWateringReminder(
-          updated.Id,
-          updated.Name,
-          new Date(updated.NextWateringDate),
-          updated.Species
+          updatedPlant.Id,
+          updatedPlant.Name,
+          new Date(updatedPlant.NextWateringDate),
+          updatedPlant.Species
         );
       }
-
-      Alert.alert('✓ Watered!', 'Your plant has been marked as watered.');
+      Alert.alert('Watering saved');
     } catch (err) {
       Alert.alert('Error', getErrorMessage(err));
-    } finally {
-      setWatering(false);
     }
-  };
+  }
 
-  const handleDelete = () => {
-    Alert.alert(
-      'Delete Plant',
-      `Are you sure you want to delete ${plant?.Name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await plantsApi.delete(plantId);
-              navigation.goBack();
-            } catch (err) {
-              Alert.alert('Error', getErrorMessage(err));
-            }
-          },
+  function deletePlant() {
+    Alert.alert('Delete plant?', 'This action cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await plantsApi.delete(plantId);
+            navigation.goBack();
+          } catch (err) {
+            Alert.alert('Error', getErrorMessage(err));
+          }
         },
-      ]
-    );
-  };
-
-  const handleShare = async () => {
-    if (!plant) return;
-    try {
-      await Share.share({
-        message: `Check out my ${plant.Species || plant.Name}! 🌱 Health: ${plant.HealthStatus}`,
-      });
-    } catch (err) {
-      console.error('Share failed:', err);
-    }
-  };
-
-  if (loading) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-            Loading plant details...
-          </Text>
-        </View>
-      </View>
-    );
+      },
+    ]);
   }
 
-  if (error || !plant) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorEmoji}>😕</Text>
-          <Text style={[styles.errorTitle, { color: colors.text }]}>
-            {error || 'Plant not found'}
-          </Text>
-          <TouchableOpacity
-            style={[styles.retryButton, { backgroundColor: colors.primary }]}
-            onPress={loadPlant}
-          >
-            <Text style={styles.retryButtonText}>Try Again</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
+  if (loading) return <ActivityIndicator style={styles.center} size="large" />;
+  if (error) return <Text style={styles.center}>{error}</Text>;
+  if (!plant) return null;
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={colors.primary}
-        />
-      }
-    >
-      {/* Plant Photo */}
-      <View style={styles.photoContainer}>
-        {plant.PhotoUrl ? (
-          <Image source={{ uri: plant.PhotoUrl }} style={styles.plantPhoto} />
-        ) : (
-          <View
-            style={[
-              styles.photoPlaceholder,
-              { backgroundColor: colors.surface },
-            ]}
-          >
-            <Text style={styles.photoPlaceholderEmoji}>🌱</Text>
-          </View>
-        )}
-      </View>
+    <ScrollView contentContainerStyle={styles.container}>
+      {plant.PhotoUrl ? (
+        <Image source={{ uri: plant.PhotoUrl }} style={styles.photo} />
+      ) : null}
 
-      {/* Name & Species */}
-      <View style={[styles.section, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.plantName, { color: colors.text }]}>
-          {plant.Name}
-        </Text>
-        {plant.Species && (
-          <Text style={[styles.plantSpecies, { color: colors.textSecondary }]}>
-            {plant.Species}
-          </Text>
-        )}
+      <Text variant="headlineMedium">{plant.Name}</Text>
+      <Text variant="titleMedium">{plant.Species || 'Unknown species'}</Text>
 
-        {/* Health Badge */}
-        <View style={styles.healthRow}>
-          <View
-            style={[
-              styles.healthBadge,
-              { backgroundColor: healthColor(plant.HealthStatus, colors) },
-            ]}
-          >
-            <Text style={styles.healthBadgeText}>
-              {plant.HealthStatus === 'Healthy' ? '🌿 ' : '⚠ '}
-              {plant.HealthStatus}
-            </Text>
-          </View>
-        </View>
-      </View>
+      <Card>
+        <Card.Title title="Care" />
+        <Card.Content style={styles.details}>
+          <Text>Health: {plant.HealthStatus}</Text>
+          <Text>Water every {plant.WateringFrequency} days</Text>
+          <Text>Last watered: {formatDate(plant.LastWateredDate)}</Text>
+          <Text>Next watering: {formatDate(plant.NextWateringDate)}</Text>
+          <Text>Light: {plant.LightRequirement || 'Unknown'}</Text>
+          <Text>Humidity: {plant.HumidityRequirement || 'Unknown'}</Text>
+          <Text>Temperature: {plant.TemperatureRequirement || 'Unknown'}</Text>
+        </Card.Content>
+      </Card>
 
-      {/* Watering Section */}
-      <View style={[styles.section, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          💧 Watering
-        </Text>
-
-        <View style={styles.infoRow}>
-          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-            Frequency
-          </Text>
-          <Text style={[styles.infoValue, { color: colors.text }]}>
-            {plant.AIAnalysis?.Watering.Frequency ||
-              `Every ${plant.WateringFrequency} days`}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-            Last watered
-          </Text>
-          <Text style={[styles.infoValue, { color: colors.text }]}>
-            {formatDate(plant.LastWateredDate)}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-            Next watering
-          </Text>
-          <Text style={[styles.infoValue, { color: colors.primary }]}>
-            {formatDate(plant.NextWateringDate)}
-          </Text>
-        </View>
-
-        {plant.AIAnalysis?.Watering.Instructions && (
-          <Text style={[styles.tipText, { color: colors.textSecondary }]}>
-            💡 {plant.AIAnalysis.Watering.Instructions}
-          </Text>
-        )}
-
-        <TouchableOpacity
-          style={[styles.waterButton, { backgroundColor: colors.primary }]}
-          onPress={handleMarkAsWatered}
-          disabled={watering}
-        >
-          {watering ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.waterButtonText}>💧 Mark as Watered</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Care Tips Section */}
-      <View style={[styles.section, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          ☀️ Care Tips
-        </Text>
-
-        {plant.LightRequirement && (
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              💡 Light
-            </Text>
-            <Text style={[styles.infoValue, { color: colors.text }]}>
-              {plant.LightRequirement}
-            </Text>
-          </View>
-        )}
-
-        {plant.HumidityRequirement && (
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              💦 Humidity
-            </Text>
-            <Text style={[styles.infoValue, { color: colors.text }]}>
-              {plant.HumidityRequirement}
-            </Text>
-          </View>
-        )}
-
-        {plant.TemperatureRequirement && (
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              🌡️ Temperature
-            </Text>
-            <Text style={[styles.infoValue, { color: colors.text }]}>
-              {plant.TemperatureRequirement}
-            </Text>
-          </View>
-        )}
-
-        {plant.AIAnalysis?.Care.Tips &&
-          plant.AIAnalysis.Care.Tips.length > 0 && (
-            <View style={styles.tipsList}>
-              {plant.AIAnalysis.Care.Tips.map((tip, index) => (
-                <Text
-                  key={index}
-                  style={[styles.tipText, { color: colors.textSecondary }]}
-                >
-                  • {tip}
-                </Text>
-              ))}
-            </View>
-          )}
-      </View>
-
-      {/* Action Buttons */}
-      <View style={styles.actionsRow}>
-        <TouchableOpacity
-          style={[styles.actionButton, { borderColor: colors.error }]}
-          onPress={handleDelete}
-        >
-          <Text style={[styles.actionButtonText, { color: colors.error }]}>
-            Delete Plant
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-          onPress={handleShare}
-        >
-          <Text style={[styles.actionButtonText, { color: colors.text }]}>
-            Share
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={{ height: Spacing.xxl }} />
+      <Button mode="contained" onPress={waterPlant}>I watered this plant</Button>
+      <Button textColor="#b00020" onPress={deletePlant}>Delete plant</Button>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    ...Typography.bodyLarge,
-    marginTop: Spacing.md,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.xl,
-  },
-  errorEmoji: {
-    fontSize: 64,
-    marginBottom: Spacing.md,
-  },
-  errorTitle: {
-    ...Typography.headlineMedium,
-    marginBottom: Spacing.xl,
-    textAlign: 'center',
-  },
-  retryButton: {
-    borderRadius: 8,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
-  },
-  retryButtonText: {
-    ...Typography.titleMedium,
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  photoContainer: {
-    width: '100%',
-    height: 300,
-    backgroundColor: '#000',
-  },
-  plantPhoto: {
-    width: '100%',
-    height: '100%',
-  },
-  photoPlaceholder: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  photoPlaceholderEmoji: {
-    fontSize: 80,
-  },
-  section: {
-    marginHorizontal: Spacing.lg,
-    marginVertical: Spacing.sm,
-    borderRadius: 12,
-    padding: Spacing.lg,
-  },
-  plantName: {
-    ...Typography.headlineMedium,
-    marginBottom: Spacing.xs,
-  },
-  plantSpecies: {
-    ...Typography.bodyLarge,
-    fontStyle: 'italic',
-    marginBottom: Spacing.md,
-  },
-  healthRow: {
-    flexDirection: 'row',
-    marginTop: Spacing.xs,
-  },
-  healthBadge: {
-    borderRadius: 16,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-  },
-  healthBadgeText: {
-    ...Typography.labelLarge,
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  sectionTitle: {
-    ...Typography.titleLarge,
-    marginBottom: Spacing.md,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.sm,
-  },
-  infoLabel: {
-    ...Typography.bodyLarge,
-  },
-  infoValue: {
-    ...Typography.bodyLarge,
-    fontWeight: '600',
-    flex: 1,
-    textAlign: 'right',
-  },
-  tipText: {
-    ...Typography.bodyMedium,
-    marginTop: Spacing.sm,
-    lineHeight: 20,
-  },
-  tipsList: {
-    marginTop: Spacing.sm,
-  },
-  waterButton: {
-    borderRadius: 8,
-    padding: Spacing.md,
-    alignItems: 'center',
-    marginTop: Spacing.lg,
-  },
-  waterButtonText: {
-    ...Typography.titleMedium,
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.lg,
-    marginTop: Spacing.md,
-    gap: Spacing.md,
-  },
-  actionButton: {
-    flex: 1,
-    borderRadius: 8,
-    padding: Spacing.md,
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-  actionButtonText: {
-    ...Typography.labelLarge,
-    fontWeight: '600',
-  },
+  container: { padding: 20, gap: 16 },
+  center: { flex: 1, textAlign: 'center', marginTop: 80 },
+  photo: { width: '100%', height: 280, borderRadius: 12 },
+  details: { gap: 8 },
 });

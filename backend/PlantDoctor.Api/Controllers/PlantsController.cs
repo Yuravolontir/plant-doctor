@@ -81,22 +81,6 @@ public class PlantsController : ControllerBase
         return Ok(dto);
     }
 
-    [HttpPost("analyze")]
-    public async Task<ActionResult<PlantAIAnalysis>> AnalyzePlant([FromBody] AnalyzePlantRequest request)
-    {
-        try
-        {
-            // Analyze the ORIGINAL base64 photo directly (not the uploaded URL)
-            var analysis = await _plantIdService.AnalyzePlantAsync(request.PhotoData);
-
-            return Ok(analysis);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-
     [HttpPost]
     public async Task<ActionResult<PlantDetailDto>> CreatePlant([FromBody] CreatePlantRequest request)
     {

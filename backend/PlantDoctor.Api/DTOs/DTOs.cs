@@ -58,7 +58,7 @@ public class PlantDetailDto
 public class CreatePlantRequest
 {
     public string Name { get; set; } = string.Empty;
-    public string? PhotoData { get; set; } // Base64 encoded image
+    public string PhotoData { get; set; } = string.Empty; // Base64 encoded image
 }
 
 public class PlantAIAnalysis
@@ -79,8 +79,6 @@ public class WateringInfo
 public class HealthInfo
 {
     public string Status { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public List<string> Issues { get; set; } = new();
 }
 
 public class CareInfo
@@ -88,12 +86,6 @@ public class CareInfo
     public string? Light { get; set; }
     public string? Humidity { get; set; }
     public string? Temperature { get; set; }
-    public List<string> Tips { get; set; } = new();
-}
-
-public class AnalyzePlantRequest
-{
-    public string PhotoData { get; set; } = string.Empty; // Base64 encoded image
 }
 
 // Watering DTOs
