@@ -42,17 +42,10 @@
     },
     "plugins": [
       [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow PlantDoctor to access your camera to identify plants and track their health.",
-          "microphonePermission": "Allow PlantDoctor to access your microphone (not currently used).",
-          "recordAudioAndroid": false
-        }
-      ],
-      [
         "expo-image-picker",
         {
-          "photosPermission": "Allow PlantDoctor to access your photos to identify plants."
+          "photosPermission": "Allow PlantDoctor to access your photos to identify plants.",
+          "cameraPermission": "Allow PlantDoctor to access your camera to identify plants and track their health."
         }
       ],
       [
