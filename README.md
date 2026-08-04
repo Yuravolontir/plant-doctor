@@ -60,6 +60,13 @@ Swagger — на `http://localhost:5000/swagger`.
 Секреты берутся из `appsettings.Development.json` (в репозиторий не попадает,
 образец — `appsettings.Development.json.example`).
 
+База уже создана на Supabase и миграции применены. Если поднимаешь схему
+с нуля на пустой базе:
+
+```bash
+dotnet ef database update
+```
+
 ### Клиент
 
 ```bash

@@ -103,16 +103,12 @@ export const plantsApi = {
 
   analyze: (photoData) => apiClient.post('/api/plants/analyze', { photoData }),
 
-  update: (id, data) => apiClient.put(`/api/plants/${id}`, data),
-
   delete: (id) => apiClient.delete(`/api/plants/${id}`),
 };
 
 export const wateringApi = {
   logWatering: (plantId, notes) =>
     apiClient.post(`/api/plants/${plantId}/watering`, { notes }),
-
-  getLogs: (plantId) => apiClient.get(`/api/plants/${plantId}/watering`),
 };
 
 export const notificationsApi = {

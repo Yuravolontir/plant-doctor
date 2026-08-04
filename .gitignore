@@ -63,3 +63,7 @@ logs/
 # Temporary
 .cache/
 .temp/
+
+# Local caches
+.history/
+Microsoft/

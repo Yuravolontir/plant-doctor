@@ -63,36 +63,6 @@ public class WateringController : ControllerBase
         return Ok(MapToWateringLogDto(log));
     }
 
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<WateringLogDto>>> GetWateringLogs(int plantId)
-    {
-        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-        {
-            return Unauthorized();
-        }
-
-        // Verify plant belongs to user
-        var plantExists = await _context.Plants
-            .AnyAsync(p => p.Id == plantId && p.UserId == userId);
-
-        if (!plantExists)
-        {
-            return NotFound();
-        }
-
-        // Materialize the query first, then map in memory (EF Core can't
-        // translate instance method calls inside Select)
-        var logs = await _context.WateringLogs
-            .Where(w => w.PlantId == plantId)
-            .OrderByDescending(w => w.WateredAt)
-            .Take(50)
-            .ToListAsync();
-
-        var dtos = logs.Select(MapToWateringLogDto).ToList();
-        return Ok(dtos);
-    }
-
     private WateringLogDto MapToWateringLogDto(WateringLog log)
     {
         return new WateringLogDto

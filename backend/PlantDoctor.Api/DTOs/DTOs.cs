@@ -61,12 +61,6 @@ public class CreatePlantRequest
     public string? PhotoData { get; set; } // Base64 encoded image
 }
 
-public class UpdatePlantRequest
-{
-    public string? Name { get; set; }
-    public int? WateringFrequency { get; set; }
-}
-
 public class PlantAIAnalysis
 {
     public string Species { get; set; } = string.Empty;

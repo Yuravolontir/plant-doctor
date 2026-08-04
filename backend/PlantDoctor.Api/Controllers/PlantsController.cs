@@ -146,42 +146,6 @@ public class PlantsController : ControllerBase
         }
     }
 
-    [HttpPut("{id}")]
-    public async Task<ActionResult<PlantDetailDto>> UpdatePlant(int id, [FromBody] UpdatePlantRequest request)
-    {
-        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-        {
-            return Unauthorized();
-        }
-
-        var plant = await _context.Plants
-            .FirstOrDefaultAsync(p => p.Id == id && p.UserId == userId);
-
-        if (plant == null)
-        {
-            return NotFound();
-        }
-
-        if (request.Name != null)
-            plant.Name = request.Name;
-
-        if (request.WateringFrequency.HasValue)
-        {
-            plant.WateringFrequency = request.WateringFrequency.Value;
-            // Recalculate next watering date based on new frequency
-            plant.NextWateringDate = DateTime.UtcNow.AddDays(request.WateringFrequency.Value);
-        }
-
-        await _context.SaveChangesAsync();
-
-        var updatedPlant = await _context.Plants
-            .Include(p => p.WateringLogs)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
-        return Ok(MapToPlantDetailDto(updatedPlant!));
-    }
-
     [HttpDelete("{id}")]
     public async Task<ActionResult> DeletePlant(int id)
     {
