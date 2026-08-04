@@ -61,25 +61,13 @@ builder.Services.AddCors(options =>
     });
 });
 
-// HTTP Clients (typed clients get their own HttpClient instance)
-builder.Services.AddHttpClient<PlantIdService>();
-builder.Services.AddHttpClient<OpenAIFallbackService>();
-builder.Services.AddHttpClient<INotificationService, NotificationService>();
+// Typed HTTP client — PlantIdService gets its own managed HttpClient
+builder.Services.AddHttpClient<IPlantIdService, PlantIdService>();
 
 // Application Services
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IPlantIdService>(sp =>
-{
-    var plantId = sp.GetRequiredService<PlantIdService>();
-    var fallback = sp.GetRequiredService<OpenAIFallbackService>();
-    var logger = sp.GetRequiredService<ILogger<PlantIdFallbackDecorator>>();
-    return new PlantIdFallbackDecorator(plantId, fallback, logger);
-});
 builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
 builder.Services.AddScoped<NotificationSchedulerService>();
-
-// Background worker for sending due notifications
-builder.Services.AddHostedService<NotificationBackgroundService>();
 
 // Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();

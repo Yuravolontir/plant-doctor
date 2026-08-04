@@ -13,14 +13,10 @@ namespace PlantDoctor.Controllers;
 public class NotificationsController : ControllerBase
 {
     private readonly PlantDoctorDbContext _context;
-    private readonly INotificationService _notificationService;
 
-    public NotificationsController(
-        PlantDoctorDbContext context,
-        INotificationService notificationService)
+    public NotificationsController(PlantDoctorDbContext context)
     {
         _context = context;
-        _notificationService = notificationService;
     }
 
     [HttpGet]
@@ -117,27 +113,5 @@ public class NotificationsController : ControllerBase
         await _context.SaveChangesAsync();
 
         return NoContent();
-    }
-
-    [HttpPost("register-token")]
-    public async Task<ActionResult> RegisterPushToken([FromBody] RegisterPushTokenRequest request)
-    {
-        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-        {
-            return Unauthorized();
-        }
-
-        var user = await _context.Users.FindAsync(userId);
-        if (user == null)
-        {
-            return NotFound();
-        }
-
-        // Store/update the Expo push token for this device
-        user.PushToken = request.Token;
-        await _context.SaveChangesAsync();
-
-        return Ok(new { message = "Push token registered successfully" });
     }
 }

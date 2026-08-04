@@ -122,9 +122,6 @@ export const notificationsApi = {
     apiClient.post('/api/notifications', { plantId, type, scheduledDate }),
 
   delete: (id) => apiClient.delete(`/api/notifications/${id}`),
-
-  registerPushToken: (token) =>
-    apiClient.post('/api/notifications/register-token', { token }),
 };
 
 export default apiClient;
