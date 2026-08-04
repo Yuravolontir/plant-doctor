@@ -1,232 +1,107 @@
 # Plant Doctor 🌱
 
-React Native application with AI integration for plant care and watering reminders.
+React Native приложение для ухода за растениями. Фотографируешь растение — ИИ
+определяет вид, оценивает здоровье и составляет график полива.
 
-## 📱 Project Overview
+Учебный проект: Ruppin College, курс Full Stack React + Web API.
 
-Plant Doctor helps you take care of your plants by:
-- 🤖 **AI Plant Identification** - Snap a photo to identify your plant
-- 💧 **Smart Watering Reminders** - Never forget to water your plants
-- 🩺 **Health Monitoring** - AI analyzes plant health from photos
-- 📅 **Calendar View** - Track watering schedules
-- 🔔 **Push Notifications** - Timely reminders for plant care
+---
 
-## 🛠️ Tech Stack
+## Что умеет
 
-### Frontend
-- **React Native** with Expo (~54.0)
-- **React Navigation** (^7.1.8)
-- **Gluestack UI** (^3.0.20)
-- **expo-camera** - Plant photos
-- **expo-notifications** - Watering reminders
-- **React Native Chart Kit** - Watering graphs
-- **React Native Calendars** - Schedule view
+- Определение вида растения по фотографии (Plant.id API)
+- Оценка здоровья и советы по уходу
+- График полива с напоминаниями на устройстве
+- Календарь поливов
+- Тёмная и светлая темы
 
-### Backend
-- **ASP.NET Core Web API** (.NET 9.0)
-- **Entity Framework Core** (^8.0)
-- **PostgreSQL** (^15.x)
-- **JWT Bearer** Authentication
-- **Plant.id API** - AI plant identification
-- **Cloudinary** - Image storage
+---
 
-## 📁 Project Structure
+## Технологии
+
+**Клиент** — React Native (Expo 54), React Navigation, axios,
+expo-image-picker, expo-notifications, react-native-calendars, AsyncStorage.
+
+**Сервер** — ASP.NET Core 9, Entity Framework Core, PostgreSQL (Supabase),
+JWT + BCrypt, Cloudinary для фотографий, Plant.id для распознавания.
+
+---
+
+## Структура
 
 ```
-PlantDoctor/
-├── frontend/              # React Native app
-│   ├── screens/          # App screens
-│   ├── components/       # Reusable UI components
-│   ├── services/         # API clients, utilities
-│   ├── contexts/         # React contexts
-│   └── constants/        # Theme, colors
-│
-├── backend/              # C# Web API
-│   ├── Controllers/     # API endpoints
-│   ├── Models/          # Database entities
-│   ├── DTOs/            # Data transfer objects
-│   ├── Services/        # Business logic
-│   └── Data/            # DbContext & migrations
-│
-├── proposal.md          # Project proposal
-├── design.md           # System architecture
-└── tasks.md            # Implementation plan
+frontend/          React Native приложение
+  screens/         экраны (8 навигируемых)
+  contexts/        темы и авторизация
+  services/        обращения к API, камера, уведомления
+  constants/       палитра, типографика, настройки
+
+backend/PlantDoctor.Api/
+  Controllers/     HTTP-эндпоинты
+  Services/        бизнес-логика
+  Models/          таблицы БД
+  DTOs/            формат запросов и ответов
+  Data/            EF Core контекст
 ```
 
-## 🚀 Getting Started
+---
 
-### Prerequisites
+## Как запустить локально
 
-- **Node.js** (v18+)
-- **npm** or **yarn**
-- **Expo Go** app on your phone
-- **.NET 9.0 SDK**
-- **PostgreSQL** (or use cloud hosting)
-
-### Frontend Setup
+### Сервер
 
 ```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start development server
-npm start
-
-# Scan QR code with Expo Go app
-```
-
-### Backend Setup
-
-```bash
-cd backend
-
-# Restore dependencies
-dotnet restore
-
-# Set up connection string in appsettings.json
-# Run migrations
-dotnet ef database update
-
-# Run API
+cd backend/PlantDoctor.Api
 dotnet run
 ```
 
-API will be available at: `https://localhost:5000`
+Swagger — на `http://localhost:5000/swagger`.
 
-## 🎯 Features (9 Screens)
+Секреты берутся из `appsettings.Development.json` (в репозиторий не попадает,
+образец — `appsettings.Development.json.example`).
 
-1. **Splash** - Welcome screen
-2. **Login/Register** - Authentication
-3. **My Plants** - List of your plants
-4. **Add Plant** - Camera + AI analysis
-5. **Plant Detail** - Care information
-6. **Calendar** - Watering schedule
-7. **Reminders** - Notification settings
-8. **Profile** - Account and theme settings
+### Клиент
 
-## 🔑 Environment Variables
-
-### Backend (.env)
-```
-DATABASE_URL=postgresql://...
-JWT_SECRET=your_secret_key
-PLANT_ID_API_KEY=your_plant_id_key
-CLOUDINARY_URL=cloudinary://...
-OPENAI_API_KEY=your_openai_key  # Fallback
-```
-
-### Frontend (app.json)
-```json
-"extra": {
-  "apiUrl": "http://plantdoctor.somee.com"
-}
-```
-
-## 📊 API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - Create account
-- `POST /api/auth/login` - Get JWT token
-
-### Plants
-- `GET /api/plants` - List all plants
-- `POST /api/plants` - Add new plant (with AI analysis)
-- `GET /api/plants/{id}` - Get plant details
-- `PUT /api/plants/{id}` - Update plant
-- `DELETE /api/plants/{id}` - Remove plant
-
-### Watering
-- `POST /api/plants/{id}/watering` - Log watering
-- `GET /api/plants/{id}/watering-logs` - Get history
-
-### Notifications
-- `GET /api/notifications` - List reminders
-- `POST /api/notifications` - Create reminder
-
-## 🤖 AI Integration
-
-### Plant.id API
-- Primary choice for plant identification
-- Provides species, health assessment, and care info
-- Free tier available
-
-### Fallback
-- OpenAI Vision API as backup
-- Ensures reliability if primary service fails
-
-## 📅 Development Timeline
-
-- **Week 1-2:** Foundation & Setup ✅
-- **Week 3-4:** Authentication & CRUD
-- **Week 5-6:** AI Integration & Camera
-- **Week 7-8:** Notifications & Calendar
-- **Week 9:** Charts & Polish
-- **Week 10-11:** Deploy & Testing
-- **Week 12:** Final Prep
-
-Due: **5.8.2026 8:00 AM**
-
-## 🧪 Testing
-
-```bash
-# Frontend tests
-cd frontend
-npm test
-
-# Backend tests
-cd backend
-dotnet test
-```
-
-## 📦 Building for Production
-
-### Frontend
 ```bash
 cd frontend
-
-# Build for Android
-eas build --platform android
-
-# Build for iOS
-eas build --platform ios
+npx expo start --clear
 ```
 
-### Backend
-```bash
-cd backend
+QR-код сканируется из Expo Go. Телефон должен быть в той же сети; если
+брандмауэр Windows блокирует порт 8081 — открой его или запускай с `--tunnel`.
 
-# Publish
-dotnet publish -c Release
-```
-
-## 🚀 Deployment
-
-### Frontend
-- APK/IPA for real device
-- Or publish to app stores
-
-### Backend
-- Host on somee.com or FreeAspHosting
-- PostgreSQL on hosting or cloud
-
-## 👥 Team
-
-- 2 students
-- Full stack development
-- ~12 week timeline
-
-## 📝 License
-
-Educational project for React + Web API course
-
-## 🙏 Acknowledgments
-
-- Plant.id API for plant identification
-- Expo for React Native tooling
-- Cloudinary for image hosting
 ---
 
-**Status:** ✅ Deployed — API at http://plantdoctor.somee.com  
-**Last Updated:** 3.8.2026
+## Деплой сервера на Somee
+
+Somee выбран потому, что FreeASPHosting поддерживает .NET только до 7-й версии,
+а проект на .NET 9. База остаётся на Supabase — база от Somee не нужна.
+
+**1. Собрать**
+
+```powershell
+cd backend\PlantDoctor.Api
+dotnet publish -c Release -o .\publish
+copy appsettings.Production.json .\publish\
+```
+
+`appsettings.Production.json` содержит реальные ключи и подключается к Supabase
+через пулер на порту **6543** — Somee блокирует исходящий 5432.
+
+**2. Залить**
+
+В панели Somee: **File Manager** → корень сайта → загрузить **содержимое** папки
+`publish` (не саму папку). Если принимает только zip — заархивировать и
+распаковать на сервере.
+
+**3. Проверить**
+
+`http://plantdoctor.somee.com/swagger` должен открыться.
+
+---
+
+## Безопасность
+
+Реальные ключи лежат только в `appsettings.Development.json`,
+`appsettings.Production.json` и `frontend/.env` — все три в `.gitignore`.
+Отслеживаемый `appsettings.json` содержит пустые значения.

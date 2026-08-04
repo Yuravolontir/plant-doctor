@@ -1,7 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { notificationsApi } from './api';
 
 // Configure how notifications appear when app is in foreground
 Notifications.setNotificationHandler({
@@ -42,51 +40,6 @@ export async function requestNotificationPermissions() {
   }
 
   return true;
-}
-
-/**
- * Get the Expo push token for this device.
- * Returns null if permissions not granted or running on simulator.
- */
-export async function getExpoPushToken() {
-  try {
-    const hasPermission = await requestNotificationPermissions();
-    if (!hasPermission) {
-      console.warn('Notification permissions not granted');
-      return null;
-    }
-
-    // Requires a real EAS project id; unavailable in Expo Go.
-    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-    if (!projectId || !/^[0-9a-f-]{36}$/i.test(projectId)) {
-      console.info(
-        'Push notifications need a development build (skipped in Expo Go).'
-      );
-      return null;
-    }
-
-    const token = await Notifications.getExpoPushTokenAsync({ projectId });
-    return token.data;
-  } catch (error) {
-    // Expected in Expo Go — local notifications still work.
-    console.info('Push token unavailable:', error.message);
-    return null;
-  }
-}
-
-/**
- * Register the device's push token with the backend.
- */
-export async function registerPushTokenWithBackend() {
-  const token = await getExpoPushToken();
-  if (!token) return;
-
-  try {
-    await notificationsApi.registerPushToken(token);
-    console.log('Push token registered with backend');
-  } catch (error) {
-    console.error('Failed to register push token:', error);
-  }
 }
 
 /**

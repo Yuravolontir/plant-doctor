@@ -15,7 +15,6 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { Typography, Spacing } from '@/constants/colors';
 import { plantsApi, wateringApi, getErrorMessage } from '@/services/api';
 import { scheduleWateringReminder } from '@/services/notificationService';
-import { WateringChart } from '@/components/WateringChart';
 import { healthColor, formatDate } from '@/utils/plantHelpers';
 
 export default function PlantDetailScreen({ route, navigation }) {
@@ -23,7 +22,6 @@ export default function PlantDetailScreen({ route, navigation }) {
   const plantId = route?.params?.plantId;
 
   const [plant, setPlant] = useState(null);
-  const [wateringLogs, setWateringLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -38,12 +36,8 @@ export default function PlantDetailScreen({ route, navigation }) {
 
     try {
       setError(null);
-      const [plantRes, logsRes] = await Promise.all([
-        plantsApi.getById(plantId),
-        wateringApi.getLogs(plantId),
-      ]);
+      const plantRes = await plantsApi.getById(plantId);
       setPlant(plantRes.data);
-      setWateringLogs(logsRes.data);
       navigation.setOptions({ title: plantRes.data.Name });
 
       // Hand the fresh plant back to whoever called us. Reading `plant`
@@ -319,17 +313,6 @@ export default function PlantDetailScreen({ route, navigation }) {
               ))}
             </View>
           )}
-      </View>
-
-      {/* Watering History Chart */}
-      <View style={[styles.section, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          📊 Watering History
-        </Text>
-        <WateringChart
-          logs={wateringLogs}
-          wateringFrequency={plant.WateringFrequency}
-        />
       </View>
 
       {/* Action Buttons */}

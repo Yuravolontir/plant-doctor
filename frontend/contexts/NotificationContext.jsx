@@ -1,15 +1,10 @@
 import React, { useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { navigate } from '@/services/navigation';
-import {
-  registerPushTokenWithBackend,
-  setupNotificationListeners,
-} from '@/services/notificationService';
+import { setupNotificationListeners } from '@/services/notificationService';
 
 /**
- * Connects notifications to the rest of the app:
- * registers this device with the server after login, and opens the right
- * plant when the user taps a reminder.
+ * Opens the right plant when the user taps a watering reminder.
  */
 export function NotificationProvider({ children }) {
   const { isAuthenticated } = useAuth();
@@ -17,8 +12,6 @@ export function NotificationProvider({ children }) {
   useEffect(() => {
     // Nothing to do until the user is logged in.
     if (!isAuthenticated) return;
-
-    registerPushTokenWithBackend();
 
     const stopListening = setupNotificationListeners(undefined, (response) => {
       const plantId = response.notification.request.content.data?.plantId;

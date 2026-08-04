@@ -137,8 +137,3 @@ public class CreateNotificationRequest
     public string Type { get; set; } = string.Empty;
     public DateTime ScheduledDate { get; set; }
 }
-
-public class RegisterPushTokenRequest
-{
-    public string Token { get; set; } = string.Empty;
-}
