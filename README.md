@@ -58,10 +58,13 @@ Program.cs
   настраивает базу, JWT, Swagger и Dependency Injection
 
 Controllers/
-  принимают HTTP-запросы от frontend
+  принимают HTTP-запросы и формируют ответы
+
+Queries/
+  содержит все запросы Entity Framework к PostgreSQL
 
 Services/
-  авторизация, Plant.id, Cloudinary и напоминания
+  только внешние сервисы Plant.id и Cloudinary
 
 Models/
   таблицы PostgreSQL
@@ -91,9 +94,13 @@ AddPlantScreen
 LoginScreen
   -> AuthContext
   -> AuthController
-  -> AuthService
+  -> PlantDoctorDbContext
   -> JWT сохраняется в AsyncStorage
 ```
+
+Backend намеренно сделан в beginner-стиле: основная логика находится прямо
+в контроллерах, а все обращения к базе собраны в трёх понятных классах папки
+`Queries`. Entity Framework преобразует C#-запросы в SQL для PostgreSQL.
 
 ## Запуск
 
@@ -102,6 +109,13 @@ Backend:
 ```bash
 cd backend/PlantDoctor.Api
 dotnet run
+```
+
+Готовая Release-сборка находится в `publish`. Её можно запустить командой:
+
+```bash
+cd publish
+dotnet PlantDoctor.Api.dll
 ```
 
 Frontend:

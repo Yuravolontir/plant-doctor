@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PlantDoctor.Data;
 using PlantDoctor.DTOs;
 using PlantDoctor.Models;
 using PlantDoctor.Services;
@@ -13,15 +11,15 @@ namespace PlantDoctor.Controllers;
 [Authorize]
 public class WateringController : ControllerBase
 {
-    private readonly PlantDoctorDbContext _context;
-    private readonly NotificationSchedulerService _notificationScheduler;
+    private readonly PlantQueries _plantQueries;
+    private readonly NotificationQueries _notificationQueries;
 
     public WateringController(
-        PlantDoctorDbContext context,
-        NotificationSchedulerService notificationScheduler)
+        PlantQueries plantQueries,
+        NotificationQueries notificationQueries)
     {
-        _context = context;
-        _notificationScheduler = notificationScheduler;
+        _plantQueries = plantQueries;
+        _notificationQueries = notificationQueries;
     }
 
     [HttpPost]
@@ -33,8 +31,7 @@ public class WateringController : ControllerBase
             return Unauthorized();
         }
 
-        var plant = await _context.Plants
-            .FirstOrDefaultAsync(p => p.Id == plantId && p.UserId == userId);
+        var plant = await _plantQueries.GetById(plantId, userId);
 
         if (plant == null)
         {
@@ -49,16 +46,14 @@ public class WateringController : ControllerBase
             Notes = request.Notes
         };
 
-        _context.WateringLogs.Add(log);
-
         // Update plant watering dates
         plant.LastWateredDate = DateTime.UtcNow;
         plant.NextWateringDate = DateTime.UtcNow.AddDays(plant.WateringFrequency);
 
-        await _context.SaveChangesAsync();
+        await _plantQueries.AddWateringLog(log);
 
         // Reschedule the next watering notification
-        await _notificationScheduler.ScheduleWateringNotificationAsync(plant);
+        await _notificationQueries.ScheduleWatering(plant);
 
         return Ok(MapToWateringLogDto(log));
     }
@@ -73,4 +68,5 @@ public class WateringController : ControllerBase
             Notes = log.Notes
         };
     }
+
 }

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace PlantDoctor.Services;
 
-public class PlantIdService : IPlantIdService
+public class PlantIdService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<PlantIdService> _logger;

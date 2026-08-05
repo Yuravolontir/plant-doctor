@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using PlantDoctor.DTOs;
-using PlantDoctor.Services;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace PlantDoctor.Controllers;
 
@@ -9,12 +12,17 @@ namespace PlantDoctor.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly IAuthService _authService;
+    private readonly UserQueries _queries;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<AuthController> _logger;
 
-    public AuthController(IAuthService authService, ILogger<AuthController> logger)
+    public AuthController(
+        UserQueries queries,
+        IConfiguration configuration,
+        ILogger<AuthController> logger)
     {
-        _authService = authService;
+        _queries = queries;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -23,12 +31,18 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var result = await _authService.RegisterAsync(request);
-            return Ok(result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { error = ex.Message });
+            if (await _queries.EmailExists(request.Email))
+                return BadRequest(new { error = "Email already exists" });
+
+            var user = new User
+            {
+                Email = request.Email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password)
+            };
+
+            await _queries.Add(user);
+
+            return Ok(CreateAuthResponse(user));
         }
         catch (Exception ex)
         {
@@ -42,12 +56,12 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var result = await _authService.LoginAsync(request);
-            return Ok(result);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Unauthorized(new { error = ex.Message });
+            var user = await _queries.GetByEmail(request.Email);
+
+            if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+                return Unauthorized(new { error = "Invalid email or password" });
+
+            return Ok(CreateAuthResponse(user));
         }
         catch (Exception)
         {
@@ -65,7 +79,41 @@ public class AuthController : ControllerBase
             return false;
         }
 
-        var isValid = await _authService.ValidateUserAsync(userId);
+        var isValid = await _queries.Exists(userId);
         return Ok(isValid);
+    }
+
+    private AuthResponse CreateAuthResponse(User user)
+    {
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+
+        var key = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var token = new JwtSecurityToken(
+            issuer: _configuration["Jwt:Issuer"],
+            audience: _configuration["Jwt:Audience"],
+            claims: claims,
+            expires: DateTime.UtcNow.AddDays(
+                int.Parse(_configuration["Jwt:ExpiryDays"] ?? "7")),
+            signingCredentials: credentials);
+
+        return new AuthResponse
+        {
+            Token = new JwtSecurityTokenHandler().WriteToken(token),
+            User = new UserDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                CreatedAt = user.CreatedAt
+            }
+        };
     }
 }

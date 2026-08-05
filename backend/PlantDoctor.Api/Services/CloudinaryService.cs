@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace PlantDoctor.Services;
 
-public class CloudinaryService : ICloudinaryService
+public class CloudinaryService
 {
     private readonly Cloudinary? _cloudinary;
     private readonly ILogger<CloudinaryService> _logger;

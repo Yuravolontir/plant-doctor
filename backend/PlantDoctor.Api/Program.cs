@@ -4,6 +4,7 @@ global using PlantDoctor.Models;
 global using PlantDoctor.DTOs;
 global using PlantDoctor.Data;
 global using PlantDoctor.Services;
+global using PlantDoctor.Queries;
 
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -65,12 +66,13 @@ builder.Services.AddCors(options =>
 });
 
 // Typed HTTP client — PlantIdService gets its own managed HttpClient
-builder.Services.AddHttpClient<IPlantIdService, PlantIdService>();
+builder.Services.AddHttpClient<PlantIdService>();
 
 // Application Services
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
-builder.Services.AddScoped<NotificationSchedulerService>();
+builder.Services.AddScoped<CloudinaryService>();
+builder.Services.AddScoped<UserQueries>();
+builder.Services.AddScoped<PlantQueries>();
+builder.Services.AddScoped<NotificationQueries>();
 
 // Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();

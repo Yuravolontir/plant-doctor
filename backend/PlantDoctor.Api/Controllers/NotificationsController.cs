@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PlantDoctor.Data;
 using PlantDoctor.DTOs;
 using PlantDoctor.Services;
 
@@ -12,11 +10,15 @@ namespace PlantDoctor.Controllers;
 [Authorize]
 public class NotificationsController : ControllerBase
 {
-    private readonly PlantDoctorDbContext _context;
+    private readonly NotificationQueries _notificationQueries;
+    private readonly PlantQueries _plantQueries;
 
-    public NotificationsController(PlantDoctorDbContext context)
+    public NotificationsController(
+        NotificationQueries notificationQueries,
+        PlantQueries plantQueries)
     {
-        _context = context;
+        _notificationQueries = notificationQueries;
+        _plantQueries = plantQueries;
     }
 
     [HttpGet]
@@ -28,22 +30,7 @@ public class NotificationsController : ControllerBase
             return Unauthorized();
         }
 
-        var notifications = await _context.Notifications
-            .Where(n => n.Plant.UserId == userId)
-            .Include(n => n.Plant)
-            .OrderBy(n => n.ScheduledDate)
-            .Select(n => new NotificationDto
-            {
-                Id = n.Id,
-                PlantId = n.PlantId,
-                Type = n.Type,
-                ScheduledDate = n.ScheduledDate,
-                IsSent = n.IsSent,
-                CreatedAt = n.CreatedAt,
-                PlantName = n.Plant.Name,
-                PlantPhotoUrl = n.Plant.PhotoUrl
-            })
-            .ToListAsync();
+        var notifications = await _notificationQueries.GetAll(userId);
 
         return Ok(notifications);
     }
@@ -58,8 +45,7 @@ public class NotificationsController : ControllerBase
         }
 
         // Verify plant belongs to user
-        var plant = await _context.Plants
-            .FirstOrDefaultAsync(p => p.Id == request.PlantId && p.UserId == userId);
+        var plant = await _plantQueries.GetById(request.PlantId, userId);
 
         if (plant == null)
         {
@@ -73,8 +59,7 @@ public class NotificationsController : ControllerBase
             ScheduledDate = request.ScheduledDate
         };
 
-        _context.Notifications.Add(notification);
-        await _context.SaveChangesAsync();
+        await _notificationQueries.Add(notification);
 
         var dto = new NotificationDto
         {
@@ -100,17 +85,14 @@ public class NotificationsController : ControllerBase
             return Unauthorized();
         }
 
-        var notification = await _context.Notifications
-            .Include(n => n.Plant)
-            .FirstOrDefaultAsync(n => n.Id == id && n.Plant.UserId == userId);
+        var notification = await _notificationQueries.GetById(id, userId);
 
         if (notification == null)
         {
             return NotFound();
         }
 
-        _context.Notifications.Remove(notification);
-        await _context.SaveChangesAsync();
+        await _notificationQueries.Delete(notification);
 
         return NoContent();
     }

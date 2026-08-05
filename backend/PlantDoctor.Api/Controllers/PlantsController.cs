@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PlantDoctor.Data;
 using PlantDoctor.DTOs;
 using PlantDoctor.Models;
 using PlantDoctor.Services;
@@ -13,21 +11,21 @@ namespace PlantDoctor.Controllers;
 [Authorize]
 public class PlantsController : ControllerBase
 {
-    private readonly PlantDoctorDbContext _context;
-    private readonly ICloudinaryService _cloudinaryService;
-    private readonly IPlantIdService _plantIdService;
-    private readonly NotificationSchedulerService _notificationScheduler;
+    private readonly PlantQueries _plantQueries;
+    private readonly NotificationQueries _notificationQueries;
+    private readonly CloudinaryService _cloudinaryService;
+    private readonly PlantIdService _plantIdService;
 
     public PlantsController(
-        PlantDoctorDbContext context,
-        ICloudinaryService cloudinaryService,
-        IPlantIdService plantIdService,
-        NotificationSchedulerService notificationScheduler)
+        PlantQueries plantQueries,
+        NotificationQueries notificationQueries,
+        CloudinaryService cloudinaryService,
+        PlantIdService plantIdService)
     {
-        _context = context;
+        _plantQueries = plantQueries;
+        _notificationQueries = notificationQueries;
         _cloudinaryService = cloudinaryService;
         _plantIdService = plantIdService;
-        _notificationScheduler = notificationScheduler;
     }
 
     [HttpGet]
@@ -39,22 +37,7 @@ public class PlantsController : ControllerBase
             return Unauthorized();
         }
 
-        var plants = await _context.Plants
-            .Where(p => p.UserId == userId)
-            .Select(p => new PlantSummaryDto
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Species = p.Species,
-                PhotoUrl = p.PhotoUrl,
-                NextWateringDate = p.NextWateringDate,
-                HealthStatus = p.HealthStatus,
-                DaysUntilWatering = p.NextWateringDate.HasValue
-                    ? (int)(p.NextWateringDate.Value - DateTime.UtcNow).TotalDays
-                    : 0
-            })
-            .OrderBy(p => p.NextWateringDate)
-            .ToListAsync();
+        var plants = await _plantQueries.GetAll(userId);
 
         return Ok(plants);
     }
@@ -68,9 +51,7 @@ public class PlantsController : ControllerBase
             return Unauthorized();
         }
 
-        var plant = await _context.Plants
-            .Include(p => p.WateringLogs)
-            .FirstOrDefaultAsync(p => p.Id == id && p.UserId == userId);
+        var plant = await _plantQueries.GetById(id, userId);
 
         if (plant == null)
         {
@@ -112,15 +93,12 @@ public class PlantsController : ControllerBase
                 TemperatureRequirement = aiAnalysis.Care.Temperature
             };
 
-            _context.Plants.Add(plant);
-            await _context.SaveChangesAsync();
+            await _plantQueries.Add(plant);
 
             // Schedule the first watering notification
-            await _notificationScheduler.ScheduleWateringNotificationAsync(plant);
+            await _notificationQueries.ScheduleWatering(plant);
 
-            var createdPlant = await _context.Plants
-                .Include(p => p.WateringLogs)
-                .FirstOrDefaultAsync(p => p.Id == plant.Id);
+            var createdPlant = await _plantQueries.GetById(plant.Id, userId);
 
             return CreatedAtAction(nameof(GetPlant), new { id = plant.Id }, MapToPlantDetailDto(createdPlant!));
         }
@@ -139,16 +117,14 @@ public class PlantsController : ControllerBase
             return Unauthorized();
         }
 
-        var plant = await _context.Plants
-            .FirstOrDefaultAsync(p => p.Id == id && p.UserId == userId);
+        var plant = await _plantQueries.GetById(id, userId);
 
         if (plant == null)
         {
             return NotFound();
         }
 
-        _context.Plants.Remove(plant);
-        await _context.SaveChangesAsync();
+        await _plantQueries.Delete(plant);
 
         return NoContent();
     }
@@ -191,4 +167,5 @@ public class PlantsController : ControllerBase
             }
         };
     }
+
 }
