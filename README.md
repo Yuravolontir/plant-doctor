@@ -9,6 +9,8 @@ writes a care guide and plans the watering schedule.
 Built with **React Native (Expo SDK 57)**, an **ASP.NET Core 9 Web API**, **PostgreSQL on Neon**
 and the **Plant.id** machine-learning API.
 
+**[Live API](http://plantdoctor.somee.com/swagger/index.html)** (Swagger UI on the deployed backend)
+
 ## Features
 
 - **Identify from a photo.** Plant.id recognises the species and returns its common name,
@@ -53,6 +55,20 @@ underneath. Interface text uses **Instrument Sans**.
 
 Colour has a job. Moss green is the brand, rain blue is used only for watering, and ochre
 marks anything that needs attention (overdue watering, a possible disease).
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Mobile app | React Native 0.86, Expo SDK 57, React Native Paper (Material 3) |
+| Navigation | React Navigation 7 (native stack and bottom tabs) |
+| Backend | C# / ASP.NET Core 9 Web API |
+| Data | PostgreSQL on Neon, Entity Framework Core 9 (Npgsql), code-first migrations |
+| Auth | JWT bearer tokens, BCrypt password hashing |
+| Plant recognition | Plant.id v3 (Kindwise): identification and health assessment |
+| Photos | Cloudinary |
+| Notifications | expo-notifications (local, scheduled on the phone) |
+| Hosting | Somee (API), Neon (database) |
 
 ## Architecture
 
