@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Button, Text, TextInput } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Button, HelperText, TextInput } from 'react-native-paper';
 import { useAuth } from '@/contexts/AuthContext';
+import AuthLayout from '@/components/AuthLayout';
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -28,37 +30,52 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text variant="displaySmall">Plant Doctor</Text>
-      <Text variant="bodyLarge">Sign in to care for your plants</Text>
-
+    <AuthLayout title="Welcome back" subtitle="Log in to see your plants.">
       <TextInput
+        mode="outlined"
         label="Email"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
+        autoComplete="email"
         keyboardType="email-address"
+        left={<TextInput.Icon icon="email-outline" />}
       />
       <TextInput
+        mode="outlined"
         label="Password"
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
+        secureTextEntry={!showPassword}
+        autoComplete="password"
+        onSubmitEditing={handleLogin}
+        left={<TextInput.Icon icon="lock-outline" />}
+        right={
+          <TextInput.Icon
+            icon={showPassword ? 'eye-off-outline' : 'eye-outline'}
+            onPress={() => setShowPassword(!showPassword)}
+          />
+        }
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <HelperText type="error">{error}</HelperText> : null}
 
-      <Button mode="contained" onPress={handleLogin} loading={loading}>
-        Login
+      <Button
+        mode="contained"
+        onPress={handleLogin}
+        loading={loading}
+        disabled={loading}
+        contentStyle={styles.buttonContent}
+      >
+        Log in
       </Button>
       <Button onPress={() => navigation.navigate('Register')}>
-        Create an account
+        New here? Create an account
       </Button>
-    </View>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 16 },
-  error: { color: '#b00020' },
+  buttonContent: { paddingVertical: 6 },
 });

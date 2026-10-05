@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { Alert } from 'react-native';
 
 // Photos are sent to the server as base64 text, so we shrink them first:
 // 0.7 quality and a square crop keep the request small enough to upload
@@ -60,4 +61,19 @@ export async function pickFromGallery() {
   }
 
   return readResult(await ImagePicker.launchImageLibraryAsync(PHOTO_OPTIONS));
+}
+
+/**
+ * Ask whether to use the camera or the gallery, then return the photo
+ * (or null if the user backed out).
+ */
+export function choosePhoto(title = 'Add a photo') {
+  return new Promise((resolve, reject) => {
+    const run = (getPhoto) => () => getPhoto().then(resolve, reject);
+    Alert.alert(title, undefined, [
+      { text: 'Take photo', onPress: run(takePhoto) },
+      { text: 'Choose from gallery', onPress: run(pickFromGallery) },
+      { text: 'Cancel', style: 'cancel', onPress: () => resolve(null) },
+    ], { cancelable: true, onDismiss: () => resolve(null) });
+  });
 }

@@ -23,6 +23,41 @@ namespace PlantDoctor.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("PlantDoctor.Models.HealthCheck", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double>("HealthProbability")
+                        .HasColumnType("double precision");
+
+                    b.Property<bool>("IsHealthy")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("IssuesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("PlantId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlantId");
+
+                    b.ToTable("HealthChecks");
+                });
+
             modelBuilder.Entity("PlantDoctor.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -40,9 +75,6 @@ namespace PlantDoctor.Api.Migrations
                     b.Property<int>("PlantId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("PlantId1")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("ScheduledDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -58,8 +90,6 @@ namespace PlantDoctor.Api.Migrations
 
                     b.HasIndex("PlantId");
 
-                    b.HasIndex("PlantId1");
-
                     b.ToTable("Notifications");
                 });
 
@@ -74,8 +104,15 @@ namespace PlantDoctor.Api.Migrations
                     b.Property<JsonDocument>("AIResponse")
                         .HasColumnType("jsonb");
 
+                    b.Property<string>("CommonName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
 
                     b.Property<string>("HealthStatus")
                         .IsRequired()
@@ -86,12 +123,18 @@ namespace PlantDoctor.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<double?>("IdentificationConfidence")
+                        .HasColumnType("double precision");
+
                     b.Property<DateTime?>("LastWateredDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LightRequirement")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LightTips")
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -109,6 +152,13 @@ namespace PlantDoctor.Api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("Room")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("SoilTips")
+                        .HasColumnType("text");
+
                     b.Property<string>("Species")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -117,17 +167,53 @@ namespace PlantDoctor.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Toxicity")
+                        .HasColumnType("text");
+
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
 
                     b.Property<int>("WateringFrequency")
                         .HasColumnType("integer");
 
+                    b.Property<string>("WateringTips")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
 
                     b.ToTable("Plants");
+                });
+
+            modelBuilder.Entity("PlantDoctor.Models.PlantPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("PhotoUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("PlantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("TakenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlantId");
+
+                    b.ToTable("PlantPhotos");
                 });
 
             modelBuilder.Entity("PlantDoctor.Models.User", b =>
@@ -183,17 +269,24 @@ namespace PlantDoctor.Api.Migrations
                     b.ToTable("WateringLogs");
                 });
 
-            modelBuilder.Entity("PlantDoctor.Models.Notification", b =>
+            modelBuilder.Entity("PlantDoctor.Models.HealthCheck", b =>
                 {
                     b.HasOne("PlantDoctor.Models.Plant", "Plant")
-                        .WithMany()
+                        .WithMany("HealthChecks")
                         .HasForeignKey("PlantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PlantDoctor.Models.Plant", null)
+                    b.Navigation("Plant");
+                });
+
+            modelBuilder.Entity("PlantDoctor.Models.Notification", b =>
+                {
+                    b.HasOne("PlantDoctor.Models.Plant", "Plant")
                         .WithMany("Notifications")
-                        .HasForeignKey("PlantId1");
+                        .HasForeignKey("PlantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Plant");
                 });
@@ -209,6 +302,17 @@ namespace PlantDoctor.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PlantDoctor.Models.PlantPhoto", b =>
+                {
+                    b.HasOne("PlantDoctor.Models.Plant", "Plant")
+                        .WithMany("Photos")
+                        .HasForeignKey("PlantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Plant");
+                });
+
             modelBuilder.Entity("PlantDoctor.Models.WateringLog", b =>
                 {
                     b.HasOne("PlantDoctor.Models.Plant", "Plant")
@@ -222,7 +326,11 @@ namespace PlantDoctor.Api.Migrations
 
             modelBuilder.Entity("PlantDoctor.Models.Plant", b =>
                 {
+                    b.Navigation("HealthChecks");
+
                     b.Navigation("Notifications");
+
+                    b.Navigation("Photos");
 
                     b.Navigation("WateringLogs");
                 });

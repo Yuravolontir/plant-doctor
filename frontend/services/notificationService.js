@@ -29,6 +29,7 @@ export async function scheduleWateringReminder(
   wateringDate,
   species
 ) {
+  await cancelPlantReminders(plantId);
   if (wateringDate <= new Date()) return;
 
   await Notifications.scheduleNotificationAsync({
@@ -43,4 +44,41 @@ export async function scheduleWateringReminder(
       channelId: 'watering',
     },
   });
+}
+
+// Remove reminders already scheduled on this phone for one plant,
+// so a plant never has two watering reminders at once.
+export async function cancelPlantReminders(plantId) {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const notification of scheduled) {
+    if (
+      notification.content.data?.plantId === plantId &&
+      !notification.content.data?.reminderId
+    ) {
+      await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+    }
+  }
+}
+
+// A reminder the user created on the Reminders screen.
+export async function scheduleCustomReminder(reminderId, plantId, title, body, date) {
+  if (date <= new Date()) return;
+
+  await Notifications.scheduleNotificationAsync({
+    content: { title, body, data: { plantId, reminderId } },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date,
+      channelId: 'watering',
+    },
+  });
+}
+
+export async function cancelCustomReminder(reminderId) {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const notification of scheduled) {
+    if (notification.content.data?.reminderId === reminderId) {
+      await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+    }
+  }
 }

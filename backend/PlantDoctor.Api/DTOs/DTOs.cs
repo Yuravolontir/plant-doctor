@@ -32,7 +32,11 @@ public class PlantSummaryDto
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Species { get; set; }
+    public string? CommonName { get; set; }
+    public string? Room { get; set; }
     public string? PhotoUrl { get; set; }
+    public int WateringFrequency { get; set; }
+    public DateTime? LastWateredDate { get; set; }
     public DateTime? NextWateringDate { get; set; }
     public string HealthStatus { get; set; } = "Unknown";
     public int DaysUntilWatering { get; set; }
@@ -43,6 +47,9 @@ public class PlantDetailDto
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Species { get; set; }
+    public string? CommonName { get; set; }
+    public double? IdentificationConfidence { get; set; }
+    public string? Room { get; set; }
     public string? PhotoUrl { get; set; }
     public int WateringFrequency { get; set; }
     public DateTime? LastWateredDate { get; set; }
@@ -51,41 +58,114 @@ public class PlantDetailDto
     public string? LightRequirement { get; set; }
     public string? HumidityRequirement { get; set; }
     public string? TemperatureRequirement { get; set; }
+    public string? Description { get; set; }
+    public string? WateringTips { get; set; }
+    public string? LightTips { get; set; }
+    public string? SoilTips { get; set; }
+    public string? Toxicity { get; set; }
     public DateTime CreatedAt { get; set; }
-    public PlantAIAnalysis? AIAnalysis { get; set; }
+    public int WateringCount { get; set; }
+    public HealthCheckDto? LatestHealthCheck { get; set; }
 }
 
 public class CreatePlantRequest
 {
     public string Name { get; set; } = string.Empty;
     public string PhotoData { get; set; } = string.Empty; // Base64 encoded image
+    public string? Room { get; set; }
 }
 
-public class PlantAIAnalysis
+public class UpdatePlantRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Room { get; set; }
+    public int WateringFrequency { get; set; }
+}
+
+// What Plant.id told us about a new plant
+public class PlantIdentification
 {
     public string Species { get; set; } = string.Empty;
-    public WateringInfo Watering { get; set; } = null!;
-    public HealthInfo Health { get; set; } = null!;
-    public CareInfo Care { get; set; } = null!;
+    public string? CommonName { get; set; }
+    public double? Confidence { get; set; }
+    public int WateringDays { get; set; } = 7;
+    public string? Description { get; set; }
+    public string? WateringTips { get; set; }
+    public string? LightTips { get; set; }
+    public string? SoilTips { get; set; }
+    public string? Toxicity { get; set; }
+    public HealthAssessment Health { get; set; } = new();
 }
 
-public class WateringInfo
+// Health checks
+public class HealthAssessment
 {
-    public string Frequency { get; set; } = string.Empty;
-    public string Instructions { get; set; } = string.Empty;
-    public int FrequencyDays { get; set; }
+    // False when Plant.id could not be reached, so nothing is known
+    public bool WasChecked { get; set; } = true;
+    public bool IsHealthy { get; set; } = true;
+    public double HealthProbability { get; set; } = 1;
+    public List<HealthIssueDto> Issues { get; set; } = new();
 }
 
-public class HealthInfo
+public class HealthIssueDto
 {
-    public string Status { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public double Probability { get; set; }
+    public string? Description { get; set; }
+    public List<string> Biological { get; set; } = new();
+    public List<string> Chemical { get; set; } = new();
+    public List<string> Prevention { get; set; } = new();
 }
 
-public class CareInfo
+public class HealthCheckDto
 {
-    public string? Light { get; set; }
-    public string? Humidity { get; set; }
-    public string? Temperature { get; set; }
+    public int Id { get; set; }
+    public int PlantId { get; set; }
+    public string? PhotoUrl { get; set; }
+    public bool IsHealthy { get; set; }
+    public double HealthProbability { get; set; }
+    public List<HealthIssueDto> Issues { get; set; } = new();
+    public DateTime CreatedAt { get; set; }
+}
+
+public class CreateHealthCheckRequest
+{
+    public string PhotoData { get; set; } = string.Empty; // Base64 encoded image
+}
+
+// Growth journal
+public class PlantPhotoDto
+{
+    public int Id { get; set; }
+    public int PlantId { get; set; }
+    public string PhotoUrl { get; set; } = string.Empty;
+    public string? Note { get; set; }
+    public DateTime TakenAt { get; set; }
+}
+
+public class AddPlantPhotoRequest
+{
+    public string PhotoData { get; set; } = string.Empty; // Base64 encoded image
+    public string? Note { get; set; }
+}
+
+// Profile statistics
+public class StatsDto
+{
+    public string Email { get; set; } = string.Empty;
+    public DateTime MemberSince { get; set; }
+    public int PlantCount { get; set; }
+    public int HealthyCount { get; set; }
+    public int NeedsWaterCount { get; set; }
+    public int TotalWaterings { get; set; }
+    public int WeekStreak { get; set; }
+    public List<WeeklyCountDto> WeeklyWaterings { get; set; } = new();
+}
+
+public class WeeklyCountDto
+{
+    public DateTime WeekStart { get; set; }
+    public int Count { get; set; }
 }
 
 // Watering DTOs

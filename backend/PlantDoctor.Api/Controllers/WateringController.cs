@@ -22,6 +22,25 @@ public class WateringController : ControllerBase
         _notificationQueries = notificationQueries;
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<WateringLogDto>>> GetWateringHistory(int plantId)
+    {
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+        {
+            return Unauthorized();
+        }
+
+        var plant = await _plantQueries.GetById(plantId, userId);
+
+        if (plant == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(await _plantQueries.GetWateringLogs(plantId));
+    }
+
     [HttpPost]
     public async Task<ActionResult<WateringLogDto>> LogWatering(int plantId, [FromBody] LogWateringRequest request)
     {

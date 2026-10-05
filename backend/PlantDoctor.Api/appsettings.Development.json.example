@@ -1,17 +1,17 @@
 {
   "_comment": "Copy this file to appsettings.Development.json and fill in real values. That file is gitignored.",
   "ConnectionStrings": {
-    "DefaultConnection": "Host=db.YOUR-PROJECT.supabase.co;Port=5432;Database=postgres;Username=postgres;Password=YOUR_DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true"
+    "DefaultConnection": "Host=ep-YOUR-ENDPOINT-pooler.REGION.aws.neon.tech;Port=5432;Database=neondb;Username=neondb_owner;Password=YOUR_DB_PASSWORD;SSL Mode=Require;Pooling=true;No Reset On Close=true"
   },
   "Jwt": {
     "Key": "AtLeast32CharactersLongSecretKeyGoesHere!!"
   },
   "PlantId": {
-    "ApiKey": "get_from_admin.kindwise.com"
+    "ApiKey": "your_plant_id_key_from_admin.kindwise.com"
   },
   "Cloudinary": {
-    "CloudName": "from_cloudinary_dashboard",
-    "ApiKey": "from_cloudinary_dashboard",
-    "ApiSecret": "from_cloudinary_dashboard"
+    "CloudName": "your_cloudinary_value",
+    "ApiKey": "your_cloudinary_value",
+    "ApiSecret": "your_cloudinary_value"
   }
 }

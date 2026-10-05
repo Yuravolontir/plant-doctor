@@ -1,130 +1,133 @@
 # Plant Doctor
 
-Учебное React Native приложение для ухода за растениями.
+A mobile app that tells you what your houseplant is, whether it is healthy, and when it needs water.
+Take a photo, and Plant Doctor identifies the species, checks the leaves for diseases and pests,
+writes a care guide and plans the watering schedule.
 
-Пользователь фотографирует растение, Plant.id определяет вид, а приложение
-сохраняет растение и даты полива в PostgreSQL.
+![Plant Doctor screens](docs/screenshots/hero.jpg)
 
-## Требования курса
+Built with **React Native (Expo SDK 57)**, an **ASP.NET Core 9 Web API**, **PostgreSQL on Neon**
+and the **Plant.id** machine-learning API.
 
-Проект содержит:
+## Features
 
-- 7 экранов;
-- React Native и React Native Paper;
-- C# Web API и PostgreSQL;
-- камеру (`expo-image-picker`);
-- уведомления (`expo-notifications`);
-- календарь (`react-native-calendars`).
+- **Identify from a photo.** Plant.id recognises the species and returns its common name,
+  description, watering, light and soil advice, and whether it is toxic to pets.
+- **Health diagnosis.** Every new plant gets a health check. Run another one any time from a new
+  photo: likely diseases and pests come with a probability, a description, and prevention,
+  natural and chemical treatments.
+- **Watering that plans itself.** The schedule comes from how wet the species likes its soil.
+  One tap logs a watering, moves the next date and sets a reminder on the phone.
+- **"Thirsty today" list.** The home screen shows what needs water right now, with a water
+  button right there.
+- **Growth journal.** A photo timeline for each plant, with notes, to see how it grows over time.
+- **Watering history.** Every watering, with the average gap compared with the plan.
+- **Calendar.** Projects every upcoming watering for the next three months.
+- **Reminders.** Fertilize, repot, mist or re-check a plant on a chosen day; delivered as local
+  notifications.
+- **Profile and stats.** Plants, healthy plants, total waterings, a weekly streak and a chart of
+  waterings per week.
+- **Rooms, search and editing.** Group plants by room, search by name or species, rename a plant
+  or change its watering frequency.
+- **Light and dark theme.** Follows the phone setting or can be fixed in the profile.
 
-## Семь экранов
+## Screens
 
-1. `LoginScreen` - вход.
-2. `RegisterScreen` - регистрация.
-3. `MyPlantsScreen` - список растений.
-4. `AddPlantScreen` - фотографирование и добавление растения.
-5. `PlantDetailScreen` - информация, полив и удаление.
-6. `CalendarScreen` - даты следующего полива.
-7. `RemindersScreen` - создание и удаление напоминаний.
+| Home | Plant | Care guide | Health check |
+|:---:|:---:|:---:|:---:|
+| ![Home](docs/screenshots/home.jpg) | ![Plant](docs/screenshots/plant.jpg) | ![Care](docs/screenshots/care.jpg) | ![Health](docs/screenshots/health.jpg) |
 
-## Как устроен frontend
+| Growth journal | Watering history | Calendar | Reminders |
+|:---:|:---:|:---:|:---:|
+| ![Journal](docs/screenshots/journal.jpg) | ![History](docs/screenshots/history.jpg) | ![Calendar](docs/screenshots/calendar.jpg) | ![Reminders](docs/screenshots/reminders.jpg) |
 
-```text
-App.jsx
-  подключает Paper и AuthProvider
+| Profile | Add a plant | Dark theme | Log in |
+|:---:|:---:|:---:|:---:|
+| ![Profile](docs/screenshots/profile.jpg) | ![Add plant](docs/screenshots/add-plant.jpg) | ![Dark home](docs/screenshots/dark-home.jpg) | ![Login](docs/screenshots/login.jpg) |
 
-Navigation.jsx
-  выбирает экраны для гостя или авторизованного пользователя
+## Design
 
-screens/
-  показывают данные и обрабатывают нажатия
+The interface is styled like a herbarium: each plant is presented as a specimen label, with
+its given name in **Fraunces**, the Latin species in italics and the room and watering status
+underneath. Interface text uses **Instrument Sans**.
 
-services/api.js
-  отправляет HTTP-запросы backend
+Colour has a job. Moss green is the brand, rain blue is used only for watering, and ochre
+marks anything that needs attention (overdue watering, a possible disease).
 
-services/imageHelper.js
-  открывает камеру или галерею
-
-services/notificationService.js
-  создаёт уведомление на телефоне
-
-contexts/AuthContext.jsx
-  хранит текущего пользователя и JWT
-```
-
-## Как устроен backend
-
-```text
-Program.cs
-  настраивает базу, JWT, Swagger и Dependency Injection
-
-Controllers/
-  принимают HTTP-запросы и формируют ответы
-
-Queries/
-  содержит все запросы Entity Framework к PostgreSQL
-
-Services/
-  только внешние сервисы Plant.id и Cloudinary
-
-Models/
-  таблицы PostgreSQL
-
-DTOs/DTOs.cs
-  данные запросов и ответов
-
-Data/PlantDoctorDbContext.cs
-  соединяет модели с Entity Framework
-```
-
-## Добавление растения
+## Architecture
 
 ```text
-AddPlantScreen
-  -> api.js
-  -> PlantsController
-  -> CloudinaryService сохраняет фотографию
-  -> PlantIdService определяет вид
-  -> PlantDoctorDbContext сохраняет растение
-  -> PostgreSQL
+React Native app (Expo)          ASP.NET Core Web API                External services
+────────────────────────         ──────────────────────────          ─────────────────────
+screens/  ── services/api.js ──▶ Controllers/  ── Queries/ ──▶ PostgreSQL (Neon)
+components/                      Services/PlantIdService   ──▶ Plant.id v3
+contexts/  (auth, theme)         Services/CloudinaryService ─▶ Cloudinary (photos)
+services/notificationService ──▶ local phone notifications
 ```
 
-## Авторизация
+**Frontend** (`frontend/`)
 
-```text
-LoginScreen
-  -> AuthContext
-  -> AuthController
-  -> PlantDoctorDbContext
-  -> JWT сохраняется в AsyncStorage
-```
+- `screens/` - Login, Register, My Plants, Add Plant, Plant Detail, Edit Plant, Calendar,
+  Reminders, Profile
+- `components/plant/` - the Care, Health, Journal and History sections of a plant
+- `theme/theme.js` - colour palettes for light and dark mode and the React Native Paper theme
+- `contexts/` - logged-in user (JWT in AsyncStorage) and the chosen theme
+- `services/` - API client (axios), camera and gallery, notifications, watering action
 
-Backend намеренно сделан в beginner-стиле: основная логика находится прямо
-в контроллерах, а все обращения к базе собраны в трёх понятных классах папки
-`Queries`. Entity Framework преобразует C#-запросы в SQL для PostgreSQL.
+**Backend** (`backend/PlantDoctor.Api/`)
 
-## Запуск
+- `Controllers/` - HTTP endpoints; each one checks that the plant belongs to the logged-in user
+- `Queries/` - all Entity Framework queries, including the weekly stats and streak
+- `Services/PlantIdService.cs` - identification and health assessment with Plant.id
+- `Models/`, `Migrations/` - users, plants, watering logs, health checks, journal photos,
+  reminders
 
-Backend:
+### API
 
-```bash
-cd backend/PlantDoctor.Api
-dotnet run
-```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login` | Create an account or log in, returns a JWT |
+| GET, POST | `/api/plants` | List plants, add a plant from a photo |
+| GET, PUT, DELETE | `/api/plants/{id}` | Plant details, edit, delete |
+| GET, POST | `/api/plants/{id}/watering` | Watering history, log a watering |
+| GET, POST | `/api/plants/{id}/health-checks` | Past diagnoses, run a new one |
+| GET, POST, DELETE | `/api/plants/{id}/photos` | Growth journal |
+| GET, POST, DELETE | `/api/notifications` | Reminders |
+| GET | `/api/stats` | Profile numbers and weekly chart |
 
-Готовая Release-сборка находится в `publish`. Её можно запустить командой:
+Swagger UI is available at `/swagger` on the running API.
 
-```bash
-cd publish
-dotnet PlantDoctor.Api.dll
-```
+## Run it
 
-Frontend:
+### Try it without setting anything up
+
+The API is deployed at `http://plantdoctor.somee.com`, and `frontend/.env` already points to it.
 
 ```bash
 cd frontend
 npm install
-npx expo start --clear
+npx expo start
 ```
 
-Секреты backend находятся в `appsettings.Development.json`, а адрес API - в
-`frontend/.env`. Эти файлы не сохраняются в Git.
+Scan the QR code with **Expo Go** (SDK 57). A demo account with five plants is ready:
+`maya@plantdoctor.app` / `PlantDemo2026!`
+
+### Run the backend yourself
+
+Requirements: .NET 9 SDK and a PostgreSQL database (a free [Neon](https://neon.tech) project works).
+
+1. Copy `backend/PlantDoctor.Api/appsettings.Development.json.example` to
+   `appsettings.Development.json` and fill in the connection string, a JWT key, a
+   [Plant.id](https://admin.kindwise.com) API key and Cloudinary credentials.
+2. Create the tables and start the API:
+
+   ```bash
+   cd backend/PlantDoctor.Api
+   dotnet ef database update
+   dotnet run
+   ```
+
+3. Point the app at it in `frontend/.env`:
+   `EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:5000`
+
+Without a Plant.id key the API returns demo identification data, so the app still works.

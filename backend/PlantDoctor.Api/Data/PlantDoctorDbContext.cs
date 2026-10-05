@@ -14,6 +14,8 @@ public class PlantDoctorDbContext : DbContext
     public DbSet<Plant> Plants { get; set; }
     public DbSet<WateringLog> WateringLogs { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<HealthCheck> HealthChecks { get; set; }
+    public DbSet<PlantPhoto> PlantPhotos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -65,7 +67,30 @@ public class PlantDoctorDbContext : DbContext
             entity.Property(e => e.Type).IsRequired().HasMaxLength(50);
 
             entity.HasOne(e => e.Plant)
-                  .WithMany()
+                  .WithMany(p => p.Notifications)
+                  .HasForeignKey(e => e.PlantId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // HealthCheck configuration
+        modelBuilder.Entity<HealthCheck>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.IssuesJson).HasColumnType("text");
+
+            entity.HasOne(e => e.Plant)
+                  .WithMany(p => p.HealthChecks)
+                  .HasForeignKey(e => e.PlantId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // PlantPhoto configuration
+        modelBuilder.Entity<PlantPhoto>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Plant)
+                  .WithMany(p => p.Photos)
                   .HasForeignKey(e => e.PlantId)
                   .OnDelete(DeleteBehavior.Cascade);
         });

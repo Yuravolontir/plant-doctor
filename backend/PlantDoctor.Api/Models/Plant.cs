@@ -19,6 +19,16 @@ public class Plant
     [StringLength(200)]
     public string? Species { get; set; }
 
+    [StringLength(200)]
+    public string? CommonName { get; set; }
+
+    // How sure Plant.id was about the species (0-1)
+    public double? IdentificationConfidence { get; set; }
+
+    // Where the plant lives, e.g. "Living room"
+    [StringLength(50)]
+    public string? Room { get; set; }
+
     [StringLength(100)]
     public string? OriginalPlantId { get; set; }
 
@@ -43,6 +53,17 @@ public class Plant
     [StringLength(100)]
     public string? TemperatureRequirement { get; set; }
 
+    // Longer care texts from Plant.id
+    public string? Description { get; set; }
+
+    public string? WateringTips { get; set; }
+
+    public string? LightTips { get; set; }
+
+    public string? SoilTips { get; set; }
+
+    public string? Toxicity { get; set; }
+
     public JsonDocument? AIResponse { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -54,4 +75,8 @@ public class Plant
     public virtual ICollection<WateringLog> WateringLogs { get; set; } = new List<WateringLog>();
 
     public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+
+    public virtual ICollection<HealthCheck> HealthChecks { get; set; } = new List<HealthCheck>();
+
+    public virtual ICollection<PlantPhoto> Photos { get; set; } = new List<PlantPhoto>();
 }

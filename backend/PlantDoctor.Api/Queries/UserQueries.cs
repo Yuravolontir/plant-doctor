@@ -18,6 +18,9 @@ public class UserQueries
     public Task<User?> GetByEmail(string email) =>
         _context.Users.FirstOrDefaultAsync(user => user.Email == email);
 
+    public Task<User?> GetById(int userId) =>
+        _context.Users.FirstOrDefaultAsync(user => user.Id == userId);
+
     public Task<bool> Exists(int userId) =>
         _context.Users.AnyAsync(user => user.Id == userId);
 

@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { Button, Text, TextInput } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Button, HelperText, TextInput } from 'react-native-paper';
 import { useAuth } from '@/contexts/AuthContext';
+import AuthLayout from '@/components/AuthLayout';
 
-export default function RegisterScreen() {
+export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,11 +19,11 @@ export default function RegisterScreen() {
       return;
     }
     if (password.length < 6) {
-      setError('Password must contain at least 6 characters.');
+      setError('Use at least 6 characters for the password.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError('The passwords do not match.');
       return;
     }
 
@@ -37,36 +39,62 @@ export default function RegisterScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text variant="headlineMedium">Create account</Text>
+    <AuthLayout title="Create your account" subtitle="It takes a few seconds.">
       <TextInput
+        mode="outlined"
         label="Email"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
+        autoComplete="email"
         keyboardType="email-address"
+        left={<TextInput.Icon icon="email-outline" />}
       />
       <TextInput
+        mode="outlined"
         label="Password"
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
+        secureTextEntry={!showPassword}
+        autoComplete="new-password"
+        left={<TextInput.Icon icon="lock-outline" />}
+        right={
+          <TextInput.Icon
+            icon={showPassword ? 'eye-off-outline' : 'eye-outline'}
+            onPress={() => setShowPassword(!showPassword)}
+          />
+        }
       />
+      <HelperText type="info" visible style={styles.hint}>
+        At least 6 characters
+      </HelperText>
       <TextInput
-        label="Confirm password"
+        mode="outlined"
+        label="Repeat password"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
-        secureTextEntry
+        secureTextEntry={!showPassword}
+        onSubmitEditing={handleRegister}
+        left={<TextInput.Icon icon="lock-check-outline" />}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <Button mode="contained" onPress={handleRegister} loading={loading}>
-        Register
+
+      {error ? <HelperText type="error">{error}</HelperText> : null}
+
+      <Button
+        mode="contained"
+        onPress={handleRegister}
+        loading={loading}
+        disabled={loading}
+        contentStyle={styles.buttonContent}
+      >
+        Create account
       </Button>
-    </ScrollView>
+      <Button onPress={() => navigation.goBack()}>I already have an account</Button>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 },
-  error: { color: '#b00020' },
+  hint: { marginTop: -12 },
+  buttonContent: { paddingVertical: 6 },
 });

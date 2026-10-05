@@ -98,8 +98,11 @@ export const plantsApi = {
   getById: (id) => apiClient.get(`/api/plants/${id}`),
 
   // The photo travels as base64 text inside JSON.
-  create: (name, photoData) =>
-    apiClient.post('/api/plants', { name, photoData }),
+  create: (name, photoData, room) =>
+    apiClient.post('/api/plants', { name, photoData, room }, { timeout: 90000 }),
+
+  update: (id, name, room, wateringFrequency) =>
+    apiClient.put(`/api/plants/${id}`, { name, room, wateringFrequency }),
 
   delete: (id) => apiClient.delete(`/api/plants/${id}`),
 };
@@ -107,6 +110,38 @@ export const plantsApi = {
 export const wateringApi = {
   logWatering: (plantId, notes) =>
     apiClient.post(`/api/plants/${plantId}/watering`, { notes }),
+
+  getHistory: (plantId) => apiClient.get(`/api/plants/${plantId}/watering`),
+};
+
+export const healthApi = {
+  getAll: (plantId) => apiClient.get(`/api/plants/${plantId}/health-checks`),
+
+  // Uploading and diagnosing a photo can take a while.
+  check: (plantId, photoData) =>
+    apiClient.post(
+      `/api/plants/${plantId}/health-checks`,
+      { photoData },
+      { timeout: 90000 }
+    ),
+};
+
+export const photosApi = {
+  getAll: (plantId) => apiClient.get(`/api/plants/${plantId}/photos`),
+
+  add: (plantId, photoData, note) =>
+    apiClient.post(
+      `/api/plants/${plantId}/photos`,
+      { photoData, note },
+      { timeout: 60000 }
+    ),
+
+  delete: (plantId, photoId) =>
+    apiClient.delete(`/api/plants/${plantId}/photos/${photoId}`),
+};
+
+export const statsApi = {
+  get: () => apiClient.get('/api/stats'),
 };
 
 export const notificationsApi = {
