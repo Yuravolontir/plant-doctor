@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+.git/
+.env
+.env.*
+appsettings.Development.json
+appsettings.Production.json
+*.pfx
+*.pem
+*.key
