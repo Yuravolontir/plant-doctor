@@ -8,7 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://plantdoctor.somee.com"
+        "EXPO_PUBLIC_API_URL": "https://plant-doctor-h43i.onrender.com"
       }
     },
     "preview": {
@@ -17,13 +17,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://plantdoctor.somee.com"
+        "EXPO_PUBLIC_API_URL": "https://plant-doctor-h43i.onrender.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://plantdoctor.somee.com"
+        "EXPO_PUBLIC_API_URL": "https://plant-doctor-h43i.onrender.com"
       }
     }
   },
