@@ -9,7 +9,7 @@ writes a care guide and plans the watering schedule.
 Built with **React Native (Expo SDK 57)**, an **ASP.NET Core 9 Web API**, **PostgreSQL on Neon**
 and the **Plant.id** machine-learning API.
 
-**[Live API](http://plantdoctor.somee.com/swagger/index.html)** (Swagger UI on the deployed backend)
+**[Live API](https://plant-doctor-h43i.onrender.com/swagger/index.html)** (Swagger UI on the deployed backend)
 
 ## Features
 
@@ -68,7 +68,7 @@ marks anything that needs attention (overdue watering, a possible disease).
 | Plant recognition | Plant.id v3 (Kindwise): identification and health assessment |
 | Photos | Cloudinary |
 | Notifications | expo-notifications (local, scheduled on the phone) |
-| Hosting | Somee (API), Neon (database) |
+| Hosting | Render (API), Neon (database) |
 
 ## Architecture
 
@@ -117,7 +117,7 @@ Swagger UI is available at `/swagger` on the running API.
 
 ### Try it without setting anything up
 
-The API is deployed at `http://plantdoctor.somee.com`, and `frontend/.env` already points to it.
+The API is deployed at `https://plant-doctor-h43i.onrender.com`. The app defaults to this address; if you have a local `frontend/.env`, set `EXPO_PUBLIC_API_URL=https://plant-doctor-h43i.onrender.com`. The free Render service may take about a minute to wake after inactivity.
 
 ```bash
 cd frontend
