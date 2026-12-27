@@ -71,7 +71,7 @@
       "expo-image"
     ],
     "extra": {
-      "apiUrl": "http://plantdoctor.somee.com",
+      "apiUrl": "https://plant-doctor-h43i.onrender.com",
       "eas": {
         "projectId": "a6ca815b-9c9c-42c5-a601-dbe151d89c0a"
       }
