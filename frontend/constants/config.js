@@ -8,7 +8,7 @@ import Constants from 'expo-constants';
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL ||
   Constants.expoConfig?.extra?.apiUrl ||
-  'http://plantdoctor.somee.com';
+  'https://plant-doctor-h43i.onrender.com';
 
 export const APP_CONFIG = {
   name: 'Plant Doctor',
